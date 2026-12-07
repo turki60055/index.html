@@ -90,13 +90,26 @@
         </div>
       </div>
 
-      <!-- نموذج إضافة / تعديل معاملة -->
-      <div class="card form-card no-print">
+      <!-- شريط التحكم السريع لإضافة معاملة جديدة وطي/فتح النموذج -->
+      <div class="quick-action-bar no-print">
+        <button type="button" class="btn btn-primary btn-lg-action" id="toggleFormBtn" onclick="toggleFormDrawer()">
+          ➕ إضافة معاملة جديدة
+        </button>
+        <span class="quick-hint">يُطوى النموذج تلقائياً بعد الحفظ لإبقاء الجدول واضحاً وسلساً أثناء التصفح</span>
+      </div>
+
+      <!-- نموذج إضافة / تعديل معاملة (قابل للطي تلقائياً بعد الحفظ) -->
+      <div id="formCardWrapper" class="card form-card collapsed no-print">
         <div class="card-header">
           <h2 id="formTitle">➕ تسجيل معاملة جديدة</h2>
-          <button type="button" id="cancelEditBtn" class="btn btn-sm btn-ghost hidden" onclick="resetForm()">
-            إلغاء التعديل ✕
-          </button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="cancelEditBtn" class="btn btn-sm btn-ghost hidden" onclick="resetForm()">
+              إلغاء التعديل ✕
+            </button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="toggleFormDrawer(false)">
+              إخفاء النموذج ▲
+            </button>
+          </div>
         </div>
 
         <form id="recordForm" onsubmit="handleFormSubmit(event)">
@@ -192,7 +205,7 @@
           <h3>🔍 البحث والفلترة والتصدير</h3>
           <div class="export-buttons">
             <button type="button" class="btn btn-excel" onclick="exportUnifiedWorkbook()">
-              📦 تصدير ملف شامل Excel (الكل + صادر + وارد + إحصائيات)
+              📦 تصدير ملف شامل Excel (الكل + صادر + وارد + كامل الإحصائيات)
             </button>
             <button type="button" class="btn btn-excel" onclick="exportToExcel('all')">
               📊 تصدير المعروض Excel
@@ -212,12 +225,12 @@
         <div class="filter-grid">
           <div class="form-group">
             <label for="searchInput">بحث شامل</label>
-            <input type="text" id="searchInput" placeholder="ابحث برقم القيد، الموضوع، الجهة، الموظف..." oninput="renderRecords()" />
+            <input type="text" id="searchInput" placeholder="ابحث برقم القيد، الموضوع، الجهة، الموظف..." oninput="onFilterChange()" />
           </div>
 
           <div class="form-group">
             <label for="filterType">نوع المعاملة</label>
-            <select id="filterType" onchange="renderRecords()">
+            <select id="filterType" onchange="onFilterChange()">
               <option value="الكل">الكل (صادر ووارد)</option>
               <option value="صادر">الصادر فقط</option>
               <option value="وارد">الوارد فقط</option>
@@ -226,7 +239,7 @@
 
           <div class="form-group">
             <label for="filterStatus">الحالة</label>
-            <select id="filterStatus" onchange="renderRecords()">
+            <select id="filterStatus" onchange="onFilterChange()">
               <option value="الكل">جميع الحالات</option>
               <option value="منجزة">منجزة</option>
               <option value="تحت الإجراء">تحت الإجراء</option>
@@ -237,12 +250,12 @@
 
           <div class="form-group">
             <label for="filterDateFrom">من تاريخ</label>
-            <input type="date" id="filterDateFrom" onchange="renderRecords()" />
+            <input type="date" id="filterDateFrom" onchange="onFilterChange()" />
           </div>
 
           <div class="form-group">
             <label for="filterDateTo">إلى تاريخ</label>
-            <input type="date" id="filterDateTo" onchange="renderRecords()" />
+            <input type="date" id="filterDateTo" onchange="onFilterChange()" />
           </div>
 
           <div class="form-group filter-reset-wrap">
@@ -301,6 +314,22 @@
           <div id="emptyState" class="empty-state hidden">
             <p>📭 لا توجد معاملات مطابقة للبحث أو الفلترة الحالية.</p>
           </div>
+
+          <!-- شريط ترقيم الصفحات والتنقل السلس -->
+          <div id="paginationBar" class="pagination-bar no-print">
+            <div class="page-size-box">
+              <label for="pageSizeSelect">عرض:</label>
+              <select id="pageSizeSelect" onchange="changePageSize()">
+                <option value="10" selected>10 معاملات</option>
+                <option value="25">25 معاملة</option>
+                <option value="50">50 معاملة</option>
+                <option value="100">100 معاملة</option>
+                <option value="all">عرض الكل</option>
+              </select>
+              <span id="paginationInfo" class="pagination-info"></span>
+            </div>
+            <div id="paginationControls" class="pagination-controls"></div>
+          </div>
         </div>
 
         <!-- تذييل الطباعة الرسمي -->
@@ -329,7 +358,7 @@
           <h3>📊 لوحة الإحصائيات والتحليل التفصيلي</h3>
           <div class="export-buttons">
             <button type="button" class="btn btn-excel" onclick="exportStatsToExcel()">
-              📥 تصدير الإحصائيات Excel
+              📥 تصدير كامل الإحصائيات Excel (الملخص + الحالات + الجهات + الشهرية)
             </button>
             <button type="button" class="btn btn-print" onclick="printSection('stats')">
               🖨️ طباعة تقرير الإحصائيات (A4)
@@ -447,7 +476,7 @@
   </main>
 
   <!-- نافذة إعدادات المدرسة (Modal) -->
-  <div id="settingsModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+  <div id="settingsModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" onclick="handleBackdropClick(event, 'settingsModal')">
     <div class="modal-card">
       <div class="modal-header">
         <h3>⚙️ إعدادات بيانات المدرسة والترويسة الرسمية</h3>
@@ -476,7 +505,7 @@
             <input type="text" id="setPrincipalName" placeholder="الاسم الثلاثي لمدير المدرسة" />
           </div>
           <div class="form-group span-2 logo-upload-box">
-            <label for="setSchoolLogo">شعار المدرسة (يظهر في وسط الترويسة بالطباعة والواجهة)</label>
+            <label for="setSchoolLogo">شعار المدرسة (يظهر في وسط الترويسة بالطباعة)</label>
             <div class="logo-controls">
               <input type="file" id="setSchoolLogo" accept="image/*" onchange="handleLogoUpload(event)" />
               <label class="checkbox-inline">
@@ -498,7 +527,6 @@
     </div>
   </div>
 
-
   <!-- نافذة معاينة تفاصيل المعاملة (محسّنة للجوال واللابتوب) -->
   <div id="previewModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" onclick="handleBackdropClick(event, 'previewModal')">
     <div class="modal-card preview-card">
@@ -514,6 +542,11 @@
       </div>
     </div>
   </div>
+
+  <!-- زر العودة للأعلى -->
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn no-print hidden" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" title="العودة للأعلى">
+    ⬆️
+  </button>
 
   <!-- إشعار عائم (Toast) -->
   <div id="toast" class="toast no-print"></div>
