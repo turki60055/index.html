@@ -1,3 +1,74 @@
+
+let isHijriManuallyEdited = false;
+
+function markHijriManualEdit() {
+  const val = document.getElementById('recordHijri').value.trim();
+  isHijriManuallyEdited = val.length > 0;
+}
+
+function formatGregorianToHijri(dateStr) {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return '';
+
+  const year = parseInt(parts[0], 10);
+  const month = parseInt(parts[1], 10);
+  const day = parseInt(parts[2], 10);
+  if (isNaN(year) || isNaN(month) || isNaN(day)) return '';
+
+  // استخدام التوقيت المحلي لتجنب إزاحة اليوم بسبب فروق التوقيت العالمية (UTC)
+  const localDate = new Date(year, month - 1, day, 12, 0, 0);
+  if (isNaN(localDate.getTime())) return '';
+
+  try {
+    // استخراج الأجزاء الرقمية بدقة بنظام أم القرى الرسمي (ar-SA-u-ca-islamic-umalqura)
+    const formatter = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    });
+    const formattedParts = formatter.formatToParts(localDate);
+    let hYear = '';
+    let hMonth = '';
+    let hDay = '';
+
+    formattedParts.forEach(p => {
+      if (p.type === 'year') hYear = p.value;
+      if (p.type === 'month') hMonth = p.value;
+      if (p.type === 'day') hDay = p.value;
+    });
+
+    if (hYear && hMonth && hDay) {
+      return `${hYear}/${hMonth}/${hDay} هـ`;
+    }
+  } catch (e) {
+    console.warn('Intl Umm al-Qura fallback:', e);
+  }
+
+  return '';
+}
+
+function syncHijriFromGregorian(forceOverwrite = false) {
+  const dateVal = document.getElementById('recordDate').value;
+  const hijriInput = document.getElementById('recordHijri');
+  if (!hijriInput) return;
+
+  if (!dateVal) {
+    if (forceOverwrite || !isHijriManuallyEdited) {
+      hijriInput.value = '';
+    }
+    return;
+  }
+
+  const hijriStr = formatGregorianToHijri(dateVal);
+  if (!hijriStr) return;
+
+  if (forceOverwrite || !isHijriManuallyEdited || !hijriInput.value.trim()) {
+    hijriInput.value = hijriStr;
+    isHijriManuallyEdited = false;
+  }
+}
+
 const STORAGE_KEY = 'school_correspondence_records_v1';
 const SETTINGS_KEY = 'school_correspondence_settings_v1';
 
@@ -38,8 +109,13 @@ window.addEventListener('scroll', () => {
 function setDefaultDate() {
   const dateInput = document.getElementById('recordDate');
   if (dateInput && !dateInput.value) {
-    dateInput.value = new Date().toISOString().split('T')[0];
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    dateInput.value = `${yyyy}-${mm}-${dd}`;
   }
+  syncHijriFromGregorian(false);
 }
 
 /* =========================================================
@@ -293,7 +369,7 @@ function handleFormSubmit(event) {
     type: document.getElementById('recordType').value,
     number: document.getElementById('recordNumber').value.trim(),
     date: document.getElementById('recordDate').value,
-    hijri: document.getElementById('recordHijri').value.trim(),
+    hijri: (document.getElementById('recordHijri').value.trim() || formatGregorianToHijri(document.getElementById('recordDate').value)),
     subject: document.getElementById('recordSubject').value.trim(),
     entity: document.getElementById('recordEntity').value.trim(),
     status: document.getElementById('recordStatus').value,
@@ -332,7 +408,8 @@ function editRecord(id) {
   document.getElementById('recordType').value = rec.type;
   document.getElementById('recordNumber').value = rec.number;
   document.getElementById('recordDate').value = rec.date;
-  document.getElementById('recordHijri').value = rec.hijri || '';
+  document.getElementById('recordHijri').value = rec.hijri || formatGregorianToHijri(rec.date) || '';
+  isHijriManuallyEdited = Boolean(rec.hijri);
   document.getElementById('recordSubject').value = rec.subject;
   document.getElementById('recordEntity').value = rec.entity;
   document.getElementById('recordStatus').value = rec.status;
@@ -361,6 +438,7 @@ function resetForm() {
 
   document.getElementById('recordId').value = '';
   document.getElementById('recordNumber').value = '';
+  isHijriManuallyEdited = false;
   document.getElementById('recordHijri').value = '';
   document.getElementById('recordSubject').value = '';
   document.getElementById('recordEntity').value = '';
