@@ -1180,3 +1180,15 @@ input:focus, select:focus {
   padding: 5px 10px;
   border-radius: 6px;
 }
+
+
+/* عمود ملاحظات إضافية يظهر في الطباعة فقط */
+.print-only-col {
+  display: none;
+}
+
+@media print {
+  .print-only-col {
+    display: table-cell !important;
+  }
+}

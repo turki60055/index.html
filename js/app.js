@@ -598,8 +598,9 @@ function renderRecords() {
         <td>${subjectDisplay}</td>
         <td>${escapeHTML(rec.entity)}</td>
         <td><span class="badge ${statusBadge}">${escapeHTML(rec.status)}</span></td>
-        <td>${escapeHTML(rec.staff || '-')}</td>
+        <td class="no-print">${escapeHTML(rec.staff || '-')}</td>
         <td>${attachmentDisplay}</td>
+        <td class="print-only-col">${escapeHTML(rec.notes || '-')}</td>
         <td class="no-print">
           <div class="action-btns">
             <button type="button" class="icon-btn" onclick="editRecord('${rec.id}')" title="تعديل">✏️</button>
