@@ -586,7 +586,7 @@ function renderRecords() {
       : escapeHTML(rec.attachments);
 
     const subjectDisplay = rec.notes
-      ? `<strong>${escapeHTML(rec.subject)}</strong><br><small style="color:#475569">ملاحظة: ${escapeHTML(rec.notes)}</small>`
+      ? `<strong>${escapeHTML(rec.subject)}</strong><br><small class="no-print" style="color:#475569">ملاحظة: ${escapeHTML(rec.notes)}</small>`
       : `<strong>${escapeHTML(rec.subject)}</strong>`;
 
     return `
