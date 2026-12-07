@@ -1,4 +1,51 @@
 
+function normalizeAttachmentUrl(rawUrl) {
+  const val = String(rawUrl || '').trim();
+  if (!val) return '';
+  if (/^https?:\/\//i.test(val)) return val;
+  if (/^(drive\.google\.com|docs\.google\.com|1drv\.ms|onedrive\.live\.com|www\.)/i.test(val)) {
+    return 'https://' + val;
+  }
+  return val;
+}
+
+function applyAttachmentHyperlinks(ws, recordsList, headerRowIndex) {
+  if (!ws || !Array.isArray(recordsList)) return;
+  const attachmentColIdx = 9; // العمود العاشر: المرفقات
+
+  recordsList.forEach((rec, idx) => {
+    const cleanUrl = normalizeAttachmentUrl(rec.link);
+    if (!cleanUrl) return;
+
+    const r = headerRowIndex + 1 + idx;
+    const cellRef = XLSX.utils.encode_cell({ r, c: attachmentColIdx });
+    if (!ws[cellRef]) return;
+
+    const labelText = (rec.attachments && rec.attachments !== 'بدون')
+      ? `${rec.attachments} (فتح المرفق)`
+      : 'فتح المرفق 🔗';
+
+    ws[cellRef].v = labelText;
+    ws[cellRef].t = 's';
+    ws[cellRef].l = {
+      Target: cleanUrl,
+      Tooltip: `اضغط لفتح المرفق: ${cleanUrl}`
+    };
+
+    // تنسيق الخلية بلون أزرق واضح وتسطير لتمييز الارتباط التشعبي في Excel
+    const baseStyle = ws[cellRef].s || {};
+    ws[cellRef].s = {
+      ...baseStyle,
+      font: {
+        ...(baseStyle.font || { name: 'Traditional Arabic', sz: 11, bold: true }),
+        color: { rgb: '0369A1' },
+        underline: true
+      }
+    };
+  });
+}
+
+
 let isHijriManuallyEdited = false;
 
 function markHijriManualEdit() {
@@ -1099,6 +1146,7 @@ function exportToExcel(filterMode) {
   ];
 
   styleWorksheet(ws, wsData.length, 11, 3);
+  applyAttachmentHyperlinks(ws, dataToExport, 3);
   XLSX.utils.book_append_sheet(wb, ws, reportTitle.slice(0, 30));
   XLSX.writeFile(wb, fileName);
   showToast(`تم تصدير ملف ${fileName} بنجاح`);
@@ -1159,6 +1207,7 @@ function exportUnifiedWorkbook() {
     ];
     ws['!cols'] = colsWidth;
     styleWorksheet(ws, rows.length, 11, 3);
+    applyAttachmentHyperlinks(ws, list, 3);
     XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 30));
   }
 
@@ -1453,6 +1502,15 @@ function parseExistingRecordsFromWorkbook(wb) {
     const subjVal = String(row[5] || '').trim();
 
     if ((typeVal === 'صادر' || typeVal === 'وارد') && numVal && subjVal) {
+      const attCellRef = XLSX.utils.encode_cell({ r: i, c: 9 });
+      const attCell = ws[attCellRef];
+      const extractedLink = (attCell && attCell.l && attCell.l.Target) ? String(attCell.l.Target).trim() : '';
+      const rawAttText = String(row[9] || '').trim();
+      const cleanedAttText = rawAttText
+        .replace(/\s*\(فتح المرفق\)/g, '')
+        .replace(/فتح المرفق\s*🔗?/g, '')
+        .trim() || (extractedLink ? 'مرفق سحابي' : 'بدون');
+
       parsed.push({
         id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
         type: typeVal,
@@ -1463,8 +1521,8 @@ function parseExistingRecordsFromWorkbook(wb) {
         entity: String(row[6] || '').trim() || 'غير محدد',
         status: String(row[7] || '').trim() || 'منجزة',
         staff: String(row[8] || '').trim() === '-' ? '' : String(row[8] || '').trim(),
-        attachments: String(row[9] || '').trim() || 'بدون',
-        link: '',
+        attachments: cleanedAttText,
+        link: extractedLink,
         notes: String(row[10] || '').trim() === '-' ? '' : String(row[10] || '').trim(),
         updatedAt: new Date().toISOString()
       });
@@ -1558,6 +1616,7 @@ async function syncLinkedExcelNow(isSilentAuto = false, mergeExistingOnFirstLink
       ];
       ws['!cols'] = colsWidth;
       styleWorksheet(ws, rows.length, 11, 3);
+      applyAttachmentHyperlinks(ws, list, 3);
       XLSX.utils.book_append_sheet(newWb, ws, sheetName.slice(0, 30));
     }
 
