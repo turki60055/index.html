@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام إدارة الصادر والوارد المدرسي</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=16" />
+  <link rel="stylesheet" href="css/style.css?v=17" />
 </head>
 <body>
   <!-- شريط التنقل العلوي -->
@@ -34,9 +34,13 @@
         <button type="button" class="btn btn-outline-light" onclick="exportBackupJSON()" title="حفظ نسخة احتياطية">
           <span>💾 نسخة احتياطية</span>
         </button>
-        <label class="btn btn-outline-light file-label" title="استعادة نسخة احتياطية">
-          <span>📂 استعادة</span>
+        <label class="btn btn-outline-light file-label" title="استعادة نسخة احتياطية JSON">
+          <span>📂 استعادة JSON</span>
           <input type="file" id="importJsonInput" accept=".json" onchange="importBackupJSON(event)" hidden />
+        </label>
+        <label class="btn btn-outline-light file-label" title="استعادة واستيراد السجلات والروابط من ملف Excel">
+          <span>📥 استعادة من Excel</span>
+          <input type="file" id="importExcelInput" accept=".xlsx,.xls" onchange="importFromExcelFile(event)" hidden />
         </label>
       </div>
     </div>
@@ -608,6 +612,6 @@
   <!-- إشعار عائم (Toast) -->
   <div id="toast" class="toast no-print"></div>
 
-  <script src="js/app.js?v=16"></script>
+  <script src="js/app.js?v=17"></script>
 </body>
 </html>

@@ -1705,3 +1705,56 @@ document.addEventListener('DOMContentLoaded', async () => {
     updateLinkedExcelUI();
   }
 });
+
+
+function importFromExcelFile(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  if (typeof XLSX === 'undefined') {
+    showToast('يرجى التأكد من الاتصال بالإنترنت لتحميل مكتبة Excel');
+    event.target.value = '';
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = new Uint8Array(e.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const importedList = parseExistingRecordsFromWorkbook(wb);
+
+      if (!importedList.length) {
+        showToast('لم يتم العثور على معاملات صالحة داخل ملف Excel المختار');
+        event.target.value = '';
+        return;
+      }
+
+      const appMap = new Map();
+      records.forEach(r => appMap.set(`${r.type}__${r.number}`, r));
+
+      let restoredCount = 0;
+      importedList.forEach(item => {
+        const key = `${item.type}__${item.number}`;
+        if (!appMap.has(key)) {
+          appMap.set(key, item);
+          restoredCount++;
+        } else {
+          appMap.set(key, { ...appMap.get(key), ...item });
+        }
+      });
+
+      records = Array.from(appMap.values());
+      saveRecords();
+      currentPage = 1;
+      renderAll();
+      showToast(`تمت استعادة (${importedList.length}) معاملة من ملف Excel بنجاح (الجديد المضاف: ${restoredCount})`);
+      triggerAutoExcelSync();
+    } catch (err) {
+      console.error(err);
+      alert('تعذر قراءة ملف Excel. تأكد أنه ملف صادر من النظام بصيغة .xlsx');
+    }
+    event.target.value = '';
+  };
+  reader.readAsArrayBuffer(file);
+}
