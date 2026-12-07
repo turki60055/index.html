@@ -6,7 +6,9 @@ let schoolSettings = {
   adminDept: 'الإدارة العامة للتعليم',
   schoolName: 'المدرسة',
   academicYear: '1447 هـ',
+  staffTitle: 'الموظف الإداري المختص',
   staffName: '',
+  principalTitle: 'مدير / مديرة المدرسة',
   principalName: '',
   schoolLogo: ''
 };
@@ -81,7 +83,9 @@ function applySettingsToUI() {
   const sName = schoolSettings.schoolName || 'نظام إدارة الصادر والوارد المدرسي';
   const aDept = schoolSettings.adminDept || 'الإدارة العامة للتعليم';
   const year = schoolSettings.academicYear || '1447 هـ';
+  const staffTitle = schoolSettings.staffTitle || 'الموظف الإداري المختص';
   const staff = schoolSettings.staffName || '..............................';
+  const principalTitle = schoolSettings.principalTitle || 'مدير / مديرة المدرسة';
   const principal = schoolSettings.principalName || '..............................';
   const logo = schoolSettings.schoolLogo || '';
 
@@ -92,19 +96,23 @@ function applySettingsToUI() {
 
   document.getElementById('headerAdminName').textContent =
     schoolSettings.staffName
-      ? `الموظف الإداري: ${schoolSettings.staffName} | ${aDept}`
+      ? `${staffTitle}: ${schoolSettings.staffName} | ${aDept}`
       : `${aDept} — أرشفة ومتابعة المعاملات`;
 
   document.getElementById('printAdminDept').textContent = aDept;
   document.getElementById('printSchoolName').textContent = `المدرسة: ${sName}`;
   document.getElementById('printAcademicYear').textContent = year;
+  document.getElementById('printStaffRoleTitle').textContent = staffTitle;
   document.getElementById('printStaffSign').textContent = `الاسم: ${staff}`;
+  document.getElementById('printPrincipalRoleTitle').textContent = principalTitle;
   document.getElementById('printPrincipalSign').textContent = `الاسم: ${principal}`;
 
   document.getElementById('statsPrintAdminDept').textContent = aDept;
   document.getElementById('statsPrintSchoolName').textContent = `المدرسة: ${sName}`;
   document.getElementById('statsPrintAcademicYear').textContent = year;
+  document.getElementById('statsStaffRoleTitle').textContent = staffTitle;
   document.getElementById('statsStaffSign').textContent = `الاسم: ${staff}`;
+  document.getElementById('statsPrincipalRoleTitle').textContent = principalTitle;
   document.getElementById('statsPrincipalSign').textContent = `الاسم: ${principal}`;
 
   const printLogo = document.getElementById('printCenterLogo');
@@ -138,7 +146,9 @@ function openSettingsModal() {
   document.getElementById('setAdminDept').value = schoolSettings.adminDept || '';
   document.getElementById('setSchoolName').value = schoolSettings.schoolName || '';
   document.getElementById('setAcademicYear').value = schoolSettings.academicYear || '';
+  document.getElementById('setStaffTitle').value = schoolSettings.staffTitle || 'الموظف الإداري المختص';
   document.getElementById('setStaffName').value = schoolSettings.staffName || '';
+  document.getElementById('setPrincipalTitle').value = schoolSettings.principalTitle || 'مدير / مديرة المدرسة';
   document.getElementById('setPrincipalName').value = schoolSettings.principalName || '';
   const removeBgCheckbox = document.getElementById('setRemoveLogoBg');
   if (removeBgCheckbox) removeBgCheckbox.checked = true;
@@ -156,14 +166,16 @@ function saveSchoolSettings(event) {
     adminDept: document.getElementById('setAdminDept').value.trim() || 'الإدارة العامة للتعليم',
     schoolName: document.getElementById('setSchoolName').value.trim() || 'المدرسة',
     academicYear: document.getElementById('setAcademicYear').value.trim() || '1447 هـ',
+    staffTitle: document.getElementById('setStaffTitle').value.trim() || 'الموظف الإداري المختص',
     staffName: document.getElementById('setStaffName').value.trim(),
+    principalTitle: document.getElementById('setPrincipalTitle').value.trim() || 'مدير / مديرة المدرسة',
     principalName: document.getElementById('setPrincipalName').value.trim(),
     schoolLogo: schoolSettings.schoolLogo || ''
   };
   localStorage.setItem(SETTINGS_KEY, JSON.stringify(schoolSettings));
   applySettingsToUI();
   closeSettingsModal();
-  showToast('تم حفظ بيانات المدرسة والشعار بنجاح');
+  showToast('تم حفظ بيانات المدرسة والمسميات والشعار بنجاح');
 }
 
 function handleLogoUpload(event) {

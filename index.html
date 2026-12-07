@@ -335,7 +335,7 @@
         <!-- تذييل الطباعة الرسمي -->
         <div class="print-only-footer">
           <div class="sign-box">
-            <strong>الموظف الإداري المختص</strong>
+            <strong id="printStaffRoleTitle">الموظف الإداري المختص</strong>
             <p id="printStaffSign">الاسم: ..............................</p>
             <p>التوقيع: ............................</p>
           </div>
@@ -343,7 +343,7 @@
             <div class="stamp-circle">الختم الرسمي</div>
           </div>
           <div class="sign-box">
-            <strong>مدير / مديرة المدرسة</strong>
+            <strong id="printPrincipalRoleTitle">مدير / مديرة المدرسة</strong>
             <p id="printPrincipalSign">الاسم: ..............................</p>
             <p>التوقيع: ............................</p>
           </div>
@@ -458,7 +458,7 @@
 
         <div class="print-only-footer">
           <div class="sign-box">
-            <strong>معد التقرير (الموظف الإداري)</strong>
+            <strong id="statsStaffRoleTitle">الموظف الإداري المختص</strong>
             <p id="statsStaffSign">الاسم: ..............................</p>
             <p>التوقيع: ............................</p>
           </div>
@@ -466,7 +466,7 @@
             <div class="stamp-circle">الختم الرسمي</div>
           </div>
           <div class="sign-box">
-            <strong>يعتمد / مدير المدرسة</strong>
+            <strong id="statsPrincipalRoleTitle">مدير / مديرة المدرسة</strong>
             <p id="statsPrincipalSign">الاسم: ..............................</p>
             <p>التوقيع: ............................</p>
           </div>
@@ -497,12 +497,32 @@
             <input type="text" id="setAcademicYear" placeholder="مثال: 1447 هـ" />
           </div>
           <div class="form-group">
-            <label for="setStaffName">اسم الموظف الإداري</label>
-            <input type="text" id="setStaffName" placeholder="الاسم الثلاثي للموظف الإداري" />
+            <label for="setStaffTitle">المسمى الوظيفي للإداري (قابل للتعديل)</label>
+            <input type="text" id="setStaffTitle" list="staffTitlesList" placeholder="مثال: الموظفة الإدارية / الموظف الإداري" />
+            <datalist id="staffTitlesList">
+              <option value="الموظف الإداري المختص"></option>
+              <option value="الموظفة الإدارية المختصة"></option>
+              <option value="الموظف الإداري"></option>
+              <option value="الموظفة الإدارية"></option>
+            </datalist>
           </div>
-          <div class="form-group span-2">
-            <label for="setPrincipalName">اسم مدير / مديرة المدرسة</label>
-            <input type="text" id="setPrincipalName" placeholder="الاسم الثلاثي لمدير المدرسة" />
+          <div class="form-group">
+            <label for="setStaffName">الاسم (الموظف / الموظفة)</label>
+            <input type="text" id="setStaffName" placeholder="الاسم الثلاثي" />
+          </div>
+          <div class="form-group">
+            <label for="setPrincipalTitle">مسمى قيادة المدرسة (قابل للتعديل)</label>
+            <input type="text" id="setPrincipalTitle" list="principalTitlesList" placeholder="مثال: مديرة المدرسة / مدير المدرسة" />
+            <datalist id="principalTitlesList">
+              <option value="مدير المدرسة"></option>
+              <option value="مديرة المدرسة"></option>
+              <option value="يعتمد / مدير المدرسة"></option>
+              <option value="تعتمد / مديرة المدرسة"></option>
+            </datalist>
+          </div>
+          <div class="form-group">
+            <label for="setPrincipalName">الاسم (المدير / المديرة)</label>
+            <input type="text" id="setPrincipalName" placeholder="الاسم الثلاثي" />
           </div>
           <div class="form-group span-2 logo-upload-box">
             <label for="setSchoolLogo">شعار المدرسة (يظهر في وسط الترويسة بالطباعة)</label>
