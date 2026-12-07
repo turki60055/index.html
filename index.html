@@ -213,7 +213,7 @@
             <button type="button" class="btn btn-excel-in" onclick="exportToExcel('وارد')">
               📥 تصدير الوارد Excel
             </button>
-            <button type="button" class="btn btn-print" onclick="printSection('records')">
+            <button type="button" class="btn btn-print" onclick="openPrintChoiceModal()">
               🖨️ طباعة السجل (A4)
             </button>
           </div>
@@ -549,8 +549,39 @@
       <div id="previewModalBody" class="preview-body"></div>
       <div class="form-actions preview-actions">
         <button type="button" class="btn btn-primary" id="previewEditBtn">✏️ تعديل المعاملة</button>
-        <button type="button" class="btn btn-print" onclick="printSection('records')">🖨️ طباعة السجل</button>
+        <button type="button" class="btn btn-print" onclick="closePreviewModal(); openPrintChoiceModal();">🖨️ طباعة السجل</button>
         <button type="button" class="btn btn-secondary" onclick="closePreviewModal()">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- نافذة اختيار نوع الطباعة للسجل (A4) -->
+  <div id="printChoiceModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" onclick="handleBackdropClick(event, 'printChoiceModal')">
+    <div class="modal-card print-choice-card">
+      <div class="modal-header">
+        <h3>🖨️ اختر نوع الطباعة (مقاس A4)</h3>
+        <button type="button" class="btn-close" onclick="closePrintChoiceModal()">✕</button>
+      </div>
+      <p class="print-choice-desc">حدد المحتوى المطلوب طباعته من السجل الحالي:</p>
+      <div class="print-choice-grid">
+        <button type="button" class="print-option-btn" onclick="executeRecordsPrint('records-only')">
+          <span class="print-option-icon">📋</span>
+          <div class="print-option-text">
+            <strong>1. طباعة السجلات فقط</strong>
+            <span>طباعة جدول المعاملات الصادرة والواردة المعروض بالترويسة والتواقيع الرسمية فقط</span>
+          </div>
+        </button>
+        <button type="button" class="print-option-btn primary-option" onclick="executeRecordsPrint('records-with-stats')">
+          <span class="print-option-icon">📊</span>
+          <div class="print-option-text">
+            <strong>2. طباعة كامل البيانات مع الإحصائيات</strong>
+            <span>طباعة جدول المعاملات يليه التقرير الإحصائي الشامل (الملخص والحالات والجهات والحركة الشهرية)</span>
+          </div>
+        </button>
+      </div>
+      <div class="form-actions compact-actions" style="justify-content: flex-end;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="closePrintChoiceModal()">إلغاء</button>
       </div>
     </div>
   </div>

@@ -846,18 +846,47 @@ function switchTab(tabId) {
 /* =========================================================
    الطباعة الاحترافية A4 بدون صفحات فارغة
    ========================================================= */
+
+function openPrintChoiceModal() {
+  const modal = document.getElementById('printChoiceModal');
+  if (modal) modal.classList.remove('hidden');
+}
+
+function closePrintChoiceModal() {
+  const modal = document.getElementById('printChoiceModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function executeRecordsPrint(mode) {
+  closePrintChoiceModal();
+  if (mode === 'records-with-stats') {
+    printSection('both');
+  } else {
+    printSection('records');
+  }
+}
+
 function printSection(section) {
   isPrintingMode = true;
-  if (section === 'records') {
+  if (section === 'records' || section === 'both') {
     renderRecords();
+  }
+  if (section === 'stats' || section === 'both') {
+    renderStatistics();
   }
 
   const todayStr = new Date().toLocaleDateString('ar-SA');
   document.getElementById('printCurrentDate').textContent = todayStr;
   document.getElementById('statsPrintCurrentDate').textContent = todayStr;
 
-  document.body.classList.remove('printing-records', 'printing-stats');
-  document.body.classList.add(section === 'stats' ? 'printing-stats' : 'printing-records');
+  document.body.classList.remove('printing-records', 'printing-stats', 'printing-both');
+  if (section === 'stats') {
+    document.body.classList.add('printing-stats');
+  } else if (section === 'both') {
+    document.body.classList.add('printing-both');
+  } else {
+    document.body.classList.add('printing-records');
+  }
 
   setTimeout(() => {
     window.print();
@@ -866,7 +895,7 @@ function printSection(section) {
 
 window.addEventListener('afterprint', () => {
   isPrintingMode = false;
-  document.body.classList.remove('printing-records', 'printing-stats');
+  document.body.classList.remove('printing-records', 'printing-stats', 'printing-both');
   renderRecords();
 });
 

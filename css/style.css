@@ -1079,3 +1079,87 @@ input:focus, select:focus {
     font-size: 9.5pt;
   }
 }
+
+
+/* نافذة اختيار نوع الطباعة */
+.print-choice-card {
+  max-width: 520px;
+  padding: 16px 18px;
+}
+
+.print-choice-desc {
+  font-size: 0.92rem;
+  color: var(--muted);
+  margin-bottom: 12px;
+}
+
+.print-choice-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.print-option-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: right;
+  padding: 12px 14px;
+  border-radius: 9px;
+  border: 1.5px solid var(--border);
+  background: #f8fafc;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.print-option-btn:hover {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.print-option-btn.primary-option {
+  border-color: var(--primary);
+  background: #f0f9fb;
+}
+
+.print-option-icon {
+  font-size: 1.65rem;
+  flex-shrink: 0;
+}
+
+.print-option-text strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--primary-dark);
+  margin-bottom: 2px;
+}
+
+.print-option-text span {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+@media print {
+  /* دعم طباعة كامل البيانات مع الإحصائيات معاً بدون صفحات فارغة */
+  body.printing-both #recordsTab,
+  body.printing-both #statsTab {
+    display: block !important;
+  }
+
+  /* في وضع طباعة الكل مع الإحصائيات: يظهر التذييل الرسمي في نهاية التقرير بالكامل وليس في المنتصف */
+  body.printing-both #recordsPrintArea .print-only-footer {
+    display: none !important;
+  }
+
+  body.printing-both #statsPrintArea {
+    page-break-before: always;
+    break-before: page;
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+  }
+}
