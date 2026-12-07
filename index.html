@@ -13,7 +13,7 @@
     <div class="container header-inner">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="16" y1="13" x2="8" y2="13"></line>
@@ -95,7 +95,7 @@
         <span class="quick-hint">يُطوى النموذج تلقائياً بعد الحفظ لإبقاء الجدول واضحاً وسلساً أثناء التصفح</span>
       </div>
 
-      <!-- نموذج إضافة / تعديل معاملة (قابل للطي تلقائياً بعد الحفظ) -->
+      <!-- نموذج إضافة / تعديل معاملة -->
       <div id="formCardWrapper" class="card form-card collapsed no-print">
         <div class="card-header">
           <h2 id="formTitle">➕ تسجيل معاملة جديدة</h2>
@@ -132,7 +132,7 @@
 
             <div class="form-group">
               <label for="recordHijri">التاريخ الهجري (اختياري)</label>
-              <input type="text" id="recordHijri" placeholder="مثال: 1447/06/15 هـ" />
+              <input type="text" id="recordHijri" placeholder="مثال: 1448/06/27 هـ" />
             </div>
 
             <div class="form-group span-2">
@@ -265,7 +265,6 @@
 
       <!-- منطقة الطباعة الخاصة بالسجل -->
       <div id="recordsPrintArea" class="print-area">
-        <!-- ترويسة الطباعة الرسمية (تظهر عند الطباعة فقط) -->
         <div class="print-only-header">
           <div class="print-header-right">
             <p>المملكة العربية السعودية</p>
@@ -279,13 +278,12 @@
             <p id="printFilterSummary">نطاق التقرير: جميع المعاملات المسجلة</p>
           </div>
           <div class="print-header-left">
-            <p>العام الدراسي: <span id="printAcademicYear">1447 هـ</span></p>
+            <p>العام الدراسي: <span id="printAcademicYear">1448 هـ</span></p>
             <p>تاريخ الطباعة: <span id="printCurrentDate"></span></p>
             <p>عدد السجلات: <span id="printRecordsCount">0</span></p>
           </div>
         </div>
 
-        <!-- جدول البيانات -->
         <div class="card table-card">
           <div class="table-responsive">
             <table class="records-table" id="recordsTable">
@@ -303,16 +301,13 @@
                   <th class="no-print" style="width: 120px;">إجراءات</th>
                 </tr>
               </thead>
-              <tbody id="recordsTableBody">
-                <!-- يتم ملؤها برمجياً -->
-              </tbody>
+              <tbody id="recordsTableBody"></tbody>
             </table>
           </div>
           <div id="emptyState" class="empty-state hidden">
             <p>📭 لا توجد معاملات مطابقة للبحث أو الفلترة الحالية.</p>
           </div>
 
-          <!-- شريط ترقيم الصفحات والتنقل السلس -->
           <div id="paginationBar" class="pagination-bar no-print">
             <div class="page-size-box">
               <label for="pageSizeSelect">عرض:</label>
@@ -329,7 +324,6 @@
           </div>
         </div>
 
-        <!-- تذييل الطباعة الرسمي -->
         <div class="print-only-footer">
           <div class="sign-box">
             <strong id="printStaffRoleTitle">الموظف الإداري المختص</strong>
@@ -378,12 +372,11 @@
             <p>تحليل الأداء الإداري وحركة المعاملات</p>
           </div>
           <div class="print-header-left">
-            <p>العام الدراسي: <span id="statsPrintAcademicYear">1447 هـ</span></p>
+            <p>العام الدراسي: <span id="statsPrintAcademicYear">1448 هـ</span></p>
             <p>تاريخ التقرير: <span id="statsPrintCurrentDate"></span></p>
           </div>
         </div>
 
-        <!-- ملخص الأرقام -->
         <div class="stats-summary-cards">
           <div class="summary-box">
             <span>إجمالي المعاملات</span>
@@ -404,7 +397,6 @@
         </div>
 
         <div class="stats-tables-grid">
-          <!-- توزيع المعاملات حسب الحالة -->
           <div class="card">
             <h4 class="section-subtitle">📌 توزيع المعاملات حسب الحالة</h4>
             <table class="records-table compact-table">
@@ -420,7 +412,6 @@
             </table>
           </div>
 
-          <!-- أعلى الجهات تعاملاً -->
           <div class="card">
             <h4 class="section-subtitle">🏢 أكثر الجهات مراسلة (صادر / وارد)</h4>
             <table class="records-table compact-table">
@@ -436,7 +427,6 @@
             </table>
           </div>
 
-          <!-- الإحصائية الشهرية -->
           <div class="card span-full">
             <h4 class="section-subtitle">📅 حركة المعاملات الشهرية</h4>
             <table class="records-table compact-table">
@@ -549,7 +539,7 @@
     </div>
   </div>
 
-  <!-- نافذة معاينة تفاصيل المعاملة (محسّنة للجوال واللابتوب) -->
+  <!-- نافذة معاينة تفاصيل المعاملة -->
   <div id="previewModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" onclick="handleBackdropClick(event, 'previewModal')">
     <div class="modal-card preview-card">
       <div class="modal-header">

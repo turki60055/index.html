@@ -13,25 +13,31 @@
   --danger-bg: #fee2e2;
   --bg: #f4f7f9;
   --surface: #ffffff;
-  --text: #1e293b;
-  --muted: #64748b;
-  --border: #dce4ec;
-  --radius: 12px;
-  --shadow: 0 4px 14px rgba(15, 76, 92, 0.07);
+  --text: #0f172a;
+  --muted: #475569;
+  --border: #cbd5e1;
+  --radius: 10px;
+  --shadow: 0 3px 12px rgba(15, 76, 92, 0.08);
 }
 
-* {
+/* خط عربي رسمي عادي منسق ببولد غامق في جميع النصوص */
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  font-family: "Traditional Arabic", "Simplified Arabic", "Segoe UI", Tahoma, Arial, sans-serif !important;
+  font-weight: 700 !important;
 }
 
+html,
 body {
-  font-family: Tahoma, Arial, 'Segoe UI', sans-serif;
   background-color: var(--bg);
   color: var(--text);
-  line-height: 1.6;
+  line-height: 1.5;
   direction: rtl;
+  font-size: 16px;
 }
 
 .container {
@@ -45,8 +51,8 @@ body {
 .app-header {
   background: linear-gradient(135deg, var(--primary-dark), var(--primary));
   color: #fff;
-  padding: 16px 0;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  padding: 15px 0;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
 }
 
 .header-inner {
@@ -64,23 +70,22 @@ body {
 }
 
 .brand-icon {
-  background: rgba(255, 255, 255, 0.14);
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.15);
+  width: 46px;
+  height: 46px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .brand h1 {
-  font-size: 1.3rem;
-  font-weight: 800;
+  font-size: 1.35rem;
 }
 
 .brand p {
-  font-size: 0.88rem;
-  opacity: 0.88;
+  font-size: 0.95rem;
+  opacity: 0.94;
 }
 
 .header-actions {
@@ -91,10 +96,8 @@ body {
 
 /* Buttons */
 .btn {
-  font-family: inherit;
-  font-size: 0.92rem;
-  font-weight: 700;
-  padding: 9px 16px;
+  font-size: 0.95rem;
+  padding: 8px 15px;
   border-radius: 8px;
   border: 1px solid transparent;
   cursor: pointer;
@@ -102,7 +105,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: all 0.2s ease;
+  transition: all 0.18s ease;
   text-decoration: none;
 }
 
@@ -129,24 +132,23 @@ body {
 }
 
 .btn-outline-light {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .btn-outline-light:hover {
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.24);
 }
 
 .btn-ghost {
-  background: transparent;
-  color: var(--muted);
+  background: #fff;
+  color: var(--text);
   border-color: var(--border);
 }
 
 .btn-ghost:hover {
   background: #f1f5f9;
-  color: var(--text);
 }
 
 .btn-excel {
@@ -175,35 +177,33 @@ body {
 
 .btn-sm {
   padding: 5px 10px;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
 }
 
 .btn-lg-action {
-  padding: 10px 20px;
-  font-size: 0.98rem;
+  padding: 9px 18px;
+  font-size: 1rem;
 }
 
 .w-100 { width: 100%; }
 
 /* Tabs */
 .main-content {
-  padding-top: 20px;
-  padding-bottom: 40px;
+  padding-top: 18px;
+  padding-bottom: 36px;
 }
 
 .tabs-bar {
   display: flex;
   gap: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
 }
 
 .tab-btn {
-  font-family: inherit;
   font-size: 1rem;
-  font-weight: 700;
-  padding: 10px 20px;
-  border-radius: 10px;
+  padding: 9px 18px;
+  border-radius: 8px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--muted);
@@ -237,7 +237,7 @@ body {
 .stat-card {
   background: var(--surface);
   border-radius: var(--radius);
-  padding: 16px 18px;
+  padding: 15px 18px;
   box-shadow: var(--shadow);
   border-right: 5px solid var(--primary);
   display: flex;
@@ -251,20 +251,17 @@ body {
 
 .stat-label {
   display: block;
-  font-size: 0.88rem;
+  font-size: 0.92rem;
   color: var(--muted);
-  font-weight: 500;
 }
 
 .stat-value {
-  font-size: 1.75rem;
-  font-weight: 800;
+  font-size: 1.7rem;
   color: var(--text);
 }
 
 .stat-badge {
-  font-size: 1.7rem;
-  opacity: 0.85;
+  font-size: 1.65rem;
 }
 
 /* شريط الفتح السريع لنموذج الإضافة وطي النموذج */
@@ -276,14 +273,14 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 12px 16px;
+  padding: 11px 16px;
   margin-bottom: 16px;
   box-shadow: var(--shadow);
   flex-wrap: wrap;
 }
 
 .quick-hint {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--muted);
 }
 
@@ -295,7 +292,7 @@ body {
 .card {
   background: var(--surface);
   border-radius: var(--radius);
-  padding: 20px;
+  padding: 18px;
   box-shadow: var(--shadow);
   margin-bottom: 18px;
   border: 1px solid var(--border);
@@ -306,7 +303,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   flex-wrap: wrap;
 }
 
@@ -318,7 +315,7 @@ body {
 .form-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+  gap: 12px;
 }
 
 .span-2 {
@@ -328,12 +325,11 @@ body {
 .form-group {
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
 
 .form-group label {
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-size: 0.92rem;
   color: var(--text);
 }
 
@@ -342,11 +338,10 @@ body {
 }
 
 input, select {
-  font-family: inherit;
   font-size: 0.95rem;
-  padding: 9px 12px;
+  padding: 8px 11px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 7px;
   background: #fff;
   color: var(--text);
   transition: border-color 0.2s;
@@ -356,13 +351,13 @@ input, select {
 input:focus, select:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.12);
+  box-shadow: 0 0 0 3px rgba(15, 76, 92, 0.14);
 }
 
 .form-actions {
   display: flex;
   gap: 10px;
-  margin-top: 16px;
+  margin-top: 14px;
   flex-wrap: wrap;
 }
 
@@ -397,7 +392,7 @@ input:focus, select:focus {
   width: 100%;
   border-collapse: collapse;
   text-align: right;
-  font-size: 0.92rem;
+  font-size: 0.95rem;
 }
 
 .records-table thead {
@@ -414,7 +409,7 @@ input:focus, select:focus {
 
 .records-table th,
 .records-table td {
-  padding: 11px 12px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   vertical-align: middle;
 }
@@ -435,8 +430,7 @@ input:focus, select:focus {
   display: inline-block;
   padding: 3px 10px;
   border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.85rem;
   white-space: nowrap;
 }
 
@@ -458,7 +452,7 @@ input:focus, select:focus {
   padding: 5px 8px;
   border-radius: 6px;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   transition: 0.15s;
 }
 
@@ -467,7 +461,7 @@ input:focus, select:focus {
 
 .empty-state {
   text-align: center;
-  padding: 36px 16px;
+  padding: 34px 16px;
   color: var(--muted);
   font-size: 1.05rem;
 }
@@ -482,7 +476,7 @@ input:focus, select:focus {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 16px;
+  padding: 11px 16px;
   background: #f8fafc;
   border-top: 1px solid var(--border);
   flex-wrap: wrap;
@@ -492,18 +486,17 @@ input:focus, select:focus {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.88rem;
+  font-size: 0.9rem;
 }
 
 .page-size-box select {
   width: auto;
-  padding: 5px 10px;
-  font-size: 0.88rem;
+  padding: 4px 10px;
+  font-size: 0.9rem;
 }
 
 .pagination-info {
   color: var(--muted);
-  font-weight: 600;
 }
 
 .pagination-controls {
@@ -514,9 +507,7 @@ input:focus, select:focus {
 }
 
 .page-btn {
-  font-family: inherit;
-  font-size: 0.85rem;
-  font-weight: 700;
+  font-size: 0.9rem;
   padding: 5px 11px;
   border-radius: 6px;
   border: 1px solid var(--border);
@@ -547,21 +538,21 @@ input:focus, select:focus {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 14px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 
 .summary-box {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 15px;
   text-align: center;
 }
 
 .summary-box span {
   display: block;
   color: var(--muted);
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   margin-bottom: 4px;
 }
 
@@ -608,7 +599,7 @@ input:focus, select:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 14px;
   z-index: 1000;
 }
 
@@ -617,15 +608,15 @@ input:focus, select:focus {
   border-radius: var(--radius);
   max-width: 640px;
   width: 100%;
-  padding: 22px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+  padding: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
 }
 
 .modal-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .btn-close {
@@ -634,6 +625,54 @@ input:focus, select:focus {
   font-size: 1.2rem;
   cursor: pointer;
   color: var(--muted);
+}
+
+/* تنسيق مصغر ومرتب لنافذة بيانات المدرسة */
+.settings-modal-card {
+  max-width: 540px;
+  padding: 14px 16px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.settings-modal-card .modal-header {
+  margin-bottom: 10px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-modal-card .modal-header h3 {
+  font-size: 1rem;
+  color: var(--primary-dark);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.settings-grid .span-2 {
+  grid-column: span 2;
+}
+
+.settings-grid .span-3 {
+  grid-column: 1 / -1;
+}
+
+.settings-modal-card .form-group {
+  gap: 2px;
+}
+
+.settings-modal-card .form-group label {
+  font-size: 0.82rem;
+}
+
+.settings-modal-card input,
+.settings-modal-card select {
+  font-size: 0.86rem;
+  padding: 5px 8px;
+  border-radius: 6px;
 }
 
 /* شعار الترويسة ومعاينة الشعار */
@@ -650,14 +689,29 @@ input:focus, select:focus {
 .logo-upload-box {
   background: #f8fafc;
   border: 1px dashed #94a3b8;
-  border-radius: 10px;
-  padding: 12px;
+  border-radius: 8px;
+}
+
+.compact-logo-box {
+  padding: 8px 10px;
+}
+
+.logo-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compact-label {
+  font-size: 0.84rem !important;
 }
 
 .logo-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
   margin-top: 6px;
 }
@@ -665,31 +719,54 @@ input:focus, select:focus {
 .checkbox-inline {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 0.88rem;
-  font-weight: 600;
+  gap: 5px;
+  font-size: 0.82rem;
   cursor: pointer;
+}
+
+.compact-logo-box .checkbox-inline {
+  font-size: 0.8rem;
 }
 
 .checkbox-inline input[type="checkbox"] {
   width: auto;
 }
 
+.compact-file-input {
+  max-width: 230px;
+  padding: 4px 6px !important;
+  font-size: 0.8rem !important;
+}
+
 .logo-preview-wrap {
-  margin-top: 10px;
-  padding: 10px;
+  margin-top: 8px;
+  padding: 8px;
   background-image: linear-gradient(45deg, #e2e8f0 25%, transparent 25%), linear-gradient(-45deg, #e2e8f0 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #e2e8f0 75%), linear-gradient(-45deg, transparent 75%, #e2e8f0 75%);
   background-size: 16px 16px;
   background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-  border-radius: 8px;
+  border-radius: 6px;
   text-align: center;
 }
 
+.compact-logo-preview {
+  margin-top: 6px;
+  padding: 5px;
+}
+
 .logo-preview-wrap img {
-  max-height: 75px;
-  max-width: 180px;
+  max-height: 70px;
+  max-width: 170px;
   object-fit: contain;
   display: inline-block;
+}
+
+.compact-logo-preview img {
+  max-height: 48px;
+  max-width: 120px;
+}
+
+.compact-actions {
+  margin-top: 10px;
 }
 
 /* نافذة معاينة المعاملة المتجاوبة للجوال واللابتوب */
@@ -722,15 +799,13 @@ input:focus, select:focus {
 
 .preview-label {
   display: block;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--muted);
-  font-weight: 700;
-  margin-bottom: 3px;
+  margin-bottom: 2px;
 }
 
 .preview-value {
-  font-size: 0.96rem;
-  font-weight: 700;
+  font-size: 0.98rem;
   color: var(--text);
   word-break: break-word;
 }
@@ -765,9 +840,8 @@ input:focus, select:focus {
   left: 20px;
   background: var(--primary-dark);
   color: #fff;
-  padding: 12px 20px;
+  padding: 11px 18px;
   border-radius: 10px;
-  font-weight: 700;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
   opacity: 0;
   pointer-events: none;
@@ -807,14 +881,16 @@ input:focus, select:focus {
   .form-grid,
   .filter-grid,
   .stats-grid,
-  .stats-summary-cards {
+  .stats-summary-cards,
+  .settings-grid {
     grid-template-columns: 1fr;
   }
-  .span-2 {
+  .span-2,
+  .settings-grid .span-2 {
     grid-column: span 1;
   }
   .brand h1 {
-    font-size: 1.1rem;
+    font-size: 1.15rem;
   }
   .modal-card {
     max-height: 90vh;
@@ -825,6 +901,9 @@ input:focus, select:focus {
   }
   .preview-actions .btn {
     flex: 1 1 100%;
+  }
+  .compact-file-input {
+    max-width: 100%;
   }
 }
 
@@ -840,6 +919,8 @@ input:focus, select:focus {
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+    font-family: "Traditional Arabic", "Simplified Arabic", "Segoe UI", Tahoma, Arial, sans-serif !important;
+    font-weight: 700 !important;
   }
 
   html, body {
@@ -849,7 +930,7 @@ input:focus, select:focus {
     height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
-    font-size: 11pt !important;
+    font-size: 12pt !important;
   }
 
   .no-print {
@@ -901,7 +982,7 @@ input:focus, select:focus {
     border-bottom: 2px solid #0f4c5c;
     padding-bottom: 8px;
     margin-bottom: 12px;
-    font-size: 10pt;
+    font-size: 11pt;
   }
 
   .print-header-center {
@@ -909,7 +990,7 @@ input:focus, select:focus {
   }
 
   .print-header-center h2 {
-    font-size: 14pt;
+    font-size: 15pt;
     color: #0f4c5c;
     margin-bottom: 3px;
   }
@@ -921,7 +1002,7 @@ input:focus, select:focus {
   .records-table {
     width: 100% !important;
     border-collapse: collapse !important;
-    font-size: 9.5pt !important;
+    font-size: 10.5pt !important;
   }
 
   .records-table thead {
@@ -949,7 +1030,7 @@ input:focus, select:focus {
   .badge {
     border: 1px solid #94a3b8;
     padding: 1px 6px;
-    font-size: 8.5pt;
+    font-size: 9.5pt;
   }
 
   .stats-summary-cards {
@@ -977,7 +1058,7 @@ input:focus, select:focus {
     border-top: 1px dashed #64748b;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
-    font-size: 10pt;
+    font-size: 11pt;
   }
 
   .sign-box {
@@ -995,110 +1076,6 @@ input:focus, select:focus {
     justify-content: center;
     margin: 0 auto;
     color: #64748b;
-    font-size: 8.5pt;
-  }
-}
-
-
-/* تنسيق مصغر ومرتب لنافذة بيانات المدرسة */
-.settings-modal-card {
-  max-width: 560px;
-  padding: 16px 18px;
-  max-height: 90vh;
-  overflow-y: auto;
-}
-
-.settings-modal-card .modal-header {
-  margin-bottom: 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border);
-}
-
-.settings-modal-card .modal-header h3 {
-  font-size: 1rem;
-  color: var(--primary-dark);
-}
-
-.settings-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-}
-
-.settings-grid .span-2 {
-  grid-column: span 2;
-}
-
-.settings-grid .span-3 {
-  grid-column: 1 / -1;
-}
-
-.settings-modal-card .form-group {
-  gap: 3px;
-}
-
-.settings-modal-card .form-group label {
-  font-size: 0.78rem;
-  font-weight: 700;
-}
-
-.settings-modal-card input,
-.settings-modal-card select {
-  font-size: 0.84rem;
-  padding: 6px 9px;
-  border-radius: 6px;
-}
-
-.compact-logo-box {
-  padding: 9px 10px;
-}
-
-.logo-top-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.compact-label {
-  font-size: 0.8rem !important;
-  margin: 0;
-}
-
-.compact-logo-box .checkbox-inline {
-  font-size: 0.78rem;
-}
-
-.compact-file-input {
-  max-width: 240px;
-  padding: 4px 6px !important;
-  font-size: 0.78rem !important;
-}
-
-.compact-logo-preview {
-  margin-top: 6px;
-  padding: 6px;
-}
-
-.compact-logo-preview img {
-  max-height: 52px;
-  max-width: 130px;
-}
-
-.compact-actions {
-  margin-top: 12px;
-  justify-content: flex-start;
-}
-
-@media (max-width: 600px) {
-  .settings-grid {
-    grid-template-columns: 1fr;
-  }
-  .settings-grid .span-2 {
-    grid-column: span 1;
-  }
-  .compact-file-input {
-    max-width: 100%;
+    font-size: 9.5pt;
   }
 }

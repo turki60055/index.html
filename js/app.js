@@ -5,7 +5,7 @@ let records = [];
 let schoolSettings = {
   adminDept: 'الإدارة العامة للتعليم',
   schoolName: 'المدرسة',
-  academicYear: '1447 هـ',
+  academicYear: '1448 هـ',
   staffTitle: 'الموظف الإداري المختص',
   staffName: '',
   principalTitle: 'مدير / مديرة المدرسة',
@@ -65,7 +65,7 @@ function toggleFormDrawer(forceState) {
 }
 
 /* =========================================================
-   إعدادات المدرسة والشعار
+   إعدادات المدرسة والشعار والمسميات القابلة للتعديل
    ========================================================= */
 function loadSettings() {
   try {
@@ -82,7 +82,7 @@ function loadSettings() {
 function applySettingsToUI() {
   const sName = schoolSettings.schoolName || 'نظام إدارة الصادر والوارد المدرسي';
   const aDept = schoolSettings.adminDept || 'الإدارة العامة للتعليم';
-  const year = schoolSettings.academicYear || '1447 هـ';
+  const year = schoolSettings.academicYear || '1448 هـ';
   const staffTitle = schoolSettings.staffTitle || 'الموظف الإداري المختص';
   const staff = schoolSettings.staffName || '..............................';
   const principalTitle = schoolSettings.principalTitle || 'مدير / مديرة المدرسة';
@@ -165,7 +165,7 @@ function saveSchoolSettings(event) {
   schoolSettings = {
     adminDept: document.getElementById('setAdminDept').value.trim() || 'الإدارة العامة للتعليم',
     schoolName: document.getElementById('setSchoolName').value.trim() || 'المدرسة',
-    academicYear: document.getElementById('setAcademicYear').value.trim() || '1447 هـ',
+    academicYear: document.getElementById('setAcademicYear').value.trim() || '1448 هـ',
     staffTitle: document.getElementById('setStaffTitle').value.trim() || 'الموظف الإداري المختص',
     staffName: document.getElementById('setStaffName').value.trim(),
     principalTitle: document.getElementById('setPrincipalTitle').value.trim() || 'مدير / مديرة المدرسة',
@@ -319,7 +319,6 @@ function handleFormSubmit(event) {
   resetForm();
   currentPage = 1;
   renderAll();
-  // طي النموذج تلقائياً بعد الحفظ لإبقاء الواجهة مريحة وسلسة
   toggleFormDrawer(false);
 }
 
@@ -498,7 +497,7 @@ function renderRecords() {
     const typeBadge = rec.type === 'صادر' ? 'badge-out' : 'badge-in';
     const statusBadge = getStatusBadgeClass(rec.status);
     const dateDisplay = rec.hijri
-      ? `${escapeHTML(rec.date)}<br><small style="color:#64748b">${escapeHTML(rec.hijri)}</small>`
+      ? `${escapeHTML(rec.date)}<br><small style="color:#475569">${escapeHTML(rec.hijri)}</small>`
       : escapeHTML(rec.date);
 
     const attachmentDisplay = rec.link
@@ -506,7 +505,7 @@ function renderRecords() {
       : escapeHTML(rec.attachments);
 
     const subjectDisplay = rec.notes
-      ? `<strong>${escapeHTML(rec.subject)}</strong><br><small style="color:#64748b">ملاحظة: ${escapeHTML(rec.notes)}</small>`
+      ? `<strong>${escapeHTML(rec.subject)}</strong><br><small style="color:#475569">ملاحظة: ${escapeHTML(rec.notes)}</small>`
       : `<strong>${escapeHTML(rec.subject)}</strong>`;
 
     return `
@@ -725,7 +724,7 @@ function renderStatistics() {
           <td><strong>${data.total}</strong></td>
         </tr>
       `).join('')
-    : '<tr><td colspan="4" style="text-align:center;color:#64748b">لا توجد بيانات مسجلة بعد</td></tr>';
+    : '<tr><td colspan="4" style="text-align:center;color:#475569">لا توجد بيانات مسجلة بعد</td></tr>';
 
   const monthMap = {};
   records.forEach(r => {
@@ -746,7 +745,7 @@ function renderStatistics() {
           <td><strong>${data.total}</strong></td>
         </tr>
       `).join('')
-    : '<tr><td colspan="4" style="text-align:center;color:#64748b">لا توجد بيانات شهرية بعد</td></tr>';
+    : '<tr><td colspan="4" style="text-align:center;color:#475569">لا توجد بيانات شهرية بعد</td></tr>';
 }
 
 function renderAll() {
@@ -794,7 +793,7 @@ window.addEventListener('afterprint', () => {
 });
 
 /* =========================================================
-   تصدير Excel المنسق (كامل الإحصائيات + الملف الشامل)
+   تصدير Excel المنسق (خط عربي رسمي بولد غامق)
    ========================================================= */
 function appendCompleteStatsSheets(wb) {
   const total = records.length;
@@ -808,7 +807,6 @@ function appendCompleteStatsSheets(wb) {
 
   const pct = (val) => (total ? `${((val / total) * 100).toFixed(1)}%` : '0.0%');
 
-  // 1) ورقة الملخص العام وتوزيع الحالات كاملة
   const summaryRows = [
     [`${schoolSettings.adminDept} — ${schoolSettings.schoolName}`],
     [`التقرير الإحصائي الشامل لحركة الصادر والوارد (${schoolSettings.academicYear})`],
@@ -835,7 +833,6 @@ function appendCompleteStatsSheets(wb) {
   styleWorksheet(wsSummary, summaryRows.length, 4, 3);
   XLSX.utils.book_append_sheet(wb, wsSummary, 'إحصائيات الملخص والحالات');
 
-  // 2) ورقة إحصائية جميع الجهات
   const entityMap = {};
   records.forEach(r => {
     const ent = r.entity || 'غير محدد';
@@ -881,7 +878,6 @@ function appendCompleteStatsSheets(wb) {
   styleWorksheet(wsEntities, entityRows.length, 8, 3);
   XLSX.utils.book_append_sheet(wb, wsEntities, 'إحصائية الجهات');
 
-  // 3) ورقة الإحصائية الشهرية التفصيلية
   const monthMap = {};
   records.forEach(r => {
     const ym = r.date ? r.date.slice(0, 7) : 'غير محدد';
@@ -1059,7 +1055,6 @@ function exportUnifiedWorkbook() {
   addRecordsSheet(records.filter(r => r.type === 'صادر'), 'سجل المعاملات الصادرة', 'الصادر');
   addRecordsSheet(records.filter(r => r.type === 'وارد'), 'سجل المعاملات الواردة', 'الوارد');
 
-  // إضافة كامل أوراق الإحصائيات الثلاث (الملخص والحالات + الجهات + الشهرية)
   appendCompleteStatsSheets(wb);
 
   XLSX.writeFile(wb, 'الملف_الشامل_للصادر_والوارد_والإحصائيات.xlsx');
@@ -1081,17 +1076,17 @@ function styleWorksheet(ws, totalRows, totalCols, headerRowIndex) {
 
       if (r === 0) {
         ws[cellRef].s = {
-          font: { name: 'Arial', sz: 14, bold: true, color: { rgb: '0F4C5C' } },
+          font: { name: 'Simplified Arabic', sz: 15, bold: true, color: { rgb: '0F4C5C' } },
           alignment: { horizontal: 'center', vertical: 'center' }
         };
       } else if (r === 1) {
         ws[cellRef].s = {
-          font: { name: 'Arial', sz: 12, bold: true, color: { rgb: '334155' } },
+          font: { name: 'Simplified Arabic', sz: 13, bold: true, color: { rgb: '334155' } },
           alignment: { horizontal: 'center', vertical: 'center' }
         };
       } else if (r === headerRowIndex) {
         ws[cellRef].s = {
-          font: { name: 'Arial', sz: 11, bold: true, color: { rgb: 'FFFFFF' } },
+          font: { name: 'Simplified Arabic', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
           fill: { fgColor: { rgb: '0F4C5C' } },
           alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
           border: borderThin
@@ -1099,7 +1094,7 @@ function styleWorksheet(ws, totalRows, totalCols, headerRowIndex) {
       } else if (r > headerRowIndex) {
         const isTotalRow = r === totalRows - 1 && String(ws[cellRef].v || '').includes('الإجمالي');
         ws[cellRef].s = {
-          font: { name: 'Arial', sz: 10, bold: isTotalRow, color: { rgb: '1E293B' } },
+          font: { name: 'Simplified Arabic', sz: 11, bold: true, color: { rgb: '0F172A' } },
           fill: { fgColor: { rgb: isTotalRow ? 'E6F2F5' : (r % 2 === 0 ? 'F8FAFC' : 'FFFFFF') } },
           alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
           border: borderThin
