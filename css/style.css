@@ -27,7 +27,7 @@
 }
 
 body {
-  font-family: 'Tajawal', sans-serif;
+  font-family: Tahoma, Arial, 'Segoe UI', sans-serif;
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -996,5 +996,109 @@ input:focus, select:focus {
     margin: 0 auto;
     color: #64748b;
     font-size: 8.5pt;
+  }
+}
+
+
+/* تنسيق مصغر ومرتب لنافذة بيانات المدرسة */
+.settings-modal-card {
+  max-width: 560px;
+  padding: 16px 18px;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.settings-modal-card .modal-header {
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-modal-card .modal-header h3 {
+  font-size: 1rem;
+  color: var(--primary-dark);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.settings-grid .span-2 {
+  grid-column: span 2;
+}
+
+.settings-grid .span-3 {
+  grid-column: 1 / -1;
+}
+
+.settings-modal-card .form-group {
+  gap: 3px;
+}
+
+.settings-modal-card .form-group label {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.settings-modal-card input,
+.settings-modal-card select {
+  font-size: 0.84rem;
+  padding: 6px 9px;
+  border-radius: 6px;
+}
+
+.compact-logo-box {
+  padding: 9px 10px;
+}
+
+.logo-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.compact-label {
+  font-size: 0.8rem !important;
+  margin: 0;
+}
+
+.compact-logo-box .checkbox-inline {
+  font-size: 0.78rem;
+}
+
+.compact-file-input {
+  max-width: 240px;
+  padding: 4px 6px !important;
+  font-size: 0.78rem !important;
+}
+
+.compact-logo-preview {
+  margin-top: 6px;
+  padding: 6px;
+}
+
+.compact-logo-preview img {
+  max-height: 52px;
+  max-width: 130px;
+}
+
+.compact-actions {
+  margin-top: 12px;
+  justify-content: flex-start;
+}
+
+@media (max-width: 600px) {
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+  .settings-grid .span-2 {
+    grid-column: span 1;
+  }
+  .compact-file-input {
+    max-width: 100%;
   }
 }

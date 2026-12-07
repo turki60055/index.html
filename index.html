@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام إدارة الصادر والوارد المدرسي</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -475,30 +472,31 @@
     </section>
   </main>
 
-  <!-- نافذة إعدادات المدرسة (Modal) -->
+  <!-- نافذة إعدادات المدرسة (Modal) منسقة ومصغرة -->
   <div id="settingsModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" onclick="handleBackdropClick(event, 'settingsModal')">
-    <div class="modal-card">
+    <div class="modal-card settings-modal-card">
       <div class="modal-header">
-        <h3>⚙️ إعدادات بيانات المدرسة والترويسة الرسمية</h3>
+        <h3>⚙️ بيانات المدرسة والترويسة</h3>
         <button type="button" class="btn-close" onclick="closeSettingsModal()">✕</button>
       </div>
       <form onsubmit="saveSchoolSettings(event)">
-        <div class="form-grid">
+        <div class="settings-grid">
           <div class="form-group">
             <label for="setAdminDept">إدارة التعليم</label>
-            <input type="text" id="setAdminDept" placeholder="مثال: الإدارة العامة للتعليم بمنطقة نجران" />
+            <input type="text" id="setAdminDept" placeholder="الإدارة العامة للتعليم..." />
           </div>
           <div class="form-group">
             <label for="setSchoolName">اسم المدرسة</label>
-            <input type="text" id="setSchoolName" placeholder="مثال: متوسطة وثانوية..." />
+            <input type="text" id="setSchoolName" placeholder="اسم المدرسة" />
           </div>
           <div class="form-group">
             <label for="setAcademicYear">العام الدراسي</label>
-            <input type="text" id="setAcademicYear" placeholder="مثال: 1447 هـ" />
+            <input type="text" id="setAcademicYear" placeholder="1448 هـ" />
           </div>
+
           <div class="form-group">
-            <label for="setStaffTitle">المسمى الوظيفي للإداري (قابل للتعديل)</label>
-            <input type="text" id="setStaffTitle" list="staffTitlesList" placeholder="مثال: الموظفة الإدارية / الموظف الإداري" />
+            <label for="setStaffTitle">مسمى الإداري / الإدارية</label>
+            <input type="text" id="setStaffTitle" list="staffTitlesList" placeholder="الموظف الإداري / الموظفة الإدارية" />
             <datalist id="staffTitlesList">
               <option value="الموظف الإداري المختص"></option>
               <option value="الموظفة الإدارية المختصة"></option>
@@ -506,13 +504,14 @@
               <option value="الموظفة الإدارية"></option>
             </datalist>
           </div>
-          <div class="form-group">
-            <label for="setStaffName">الاسم (الموظف / الموظفة)</label>
+          <div class="form-group span-2">
+            <label for="setStaffName">اسم الموظف / الموظفة الإدارية</label>
             <input type="text" id="setStaffName" placeholder="الاسم الثلاثي" />
           </div>
+
           <div class="form-group">
-            <label for="setPrincipalTitle">مسمى قيادة المدرسة (قابل للتعديل)</label>
-            <input type="text" id="setPrincipalTitle" list="principalTitlesList" placeholder="مثال: مديرة المدرسة / مدير المدرسة" />
+            <label for="setPrincipalTitle">مسمى قائد المدرسة</label>
+            <input type="text" id="setPrincipalTitle" list="principalTitlesList" placeholder="مدير المدرسة / مديرة المدرسة" />
             <datalist id="principalTitlesList">
               <option value="مدير المدرسة"></option>
               <option value="مديرة المدرسة"></option>
@@ -520,28 +519,31 @@
               <option value="تعتمد / مديرة المدرسة"></option>
             </datalist>
           </div>
-          <div class="form-group">
-            <label for="setPrincipalName">الاسم (المدير / المديرة)</label>
+          <div class="form-group span-2">
+            <label for="setPrincipalName">اسم مدير / مديرة المدرسة</label>
             <input type="text" id="setPrincipalName" placeholder="الاسم الثلاثي" />
           </div>
-          <div class="form-group span-2 logo-upload-box">
-            <label for="setSchoolLogo">شعار المدرسة (يظهر في وسط الترويسة بالطباعة)</label>
-            <div class="logo-controls">
-              <input type="file" id="setSchoolLogo" accept="image/*" onchange="handleLogoUpload(event)" />
+
+          <div class="form-group span-3 logo-upload-box compact-logo-box">
+            <div class="logo-top-row">
+              <label for="setSchoolLogo" class="compact-label">شعار الترويسة (وسط الطباعة)</label>
               <label class="checkbox-inline">
                 <input type="checkbox" id="setRemoveLogoBg" checked />
-                <span>إزالة الخلفية البيضاء/الفاتحة من الصورة تلقائياً</span>
+                <span>إزالة الخلفية تلقائياً</span>
               </label>
+            </div>
+            <div class="logo-controls">
+              <input type="file" id="setSchoolLogo" accept="image/*" onchange="handleLogoUpload(event)" class="compact-file-input" />
               <button type="button" class="btn btn-sm btn-ghost" onclick="clearSchoolLogo()">حذف الشعار 🗑️</button>
             </div>
-            <div id="logoPreviewWrap" class="logo-preview-wrap hidden">
+            <div id="logoPreviewWrap" class="logo-preview-wrap compact-logo-preview hidden">
               <img id="logoPreviewImg" src="" alt="معاينة شعار المدرسة" />
             </div>
           </div>
         </div>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-primary">💾 حفظ الإعدادات</button>
-          <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()">إغلاق</button>
+        <div class="form-actions compact-actions">
+          <button type="submit" class="btn btn-primary btn-sm">💾 حفظ الإعدادات</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="closeSettingsModal()">إغلاق</button>
         </div>
       </form>
     </div>
