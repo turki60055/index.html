@@ -1266,3 +1266,368 @@ function showToast(message) {
     toast.classList.remove('show');
   }, 3000);
 }
+
+
+
+
+/* =========================================================
+   حفظ مرجع ملف Excel المرتبط في IndexedDB ليبقى محفوظاً
+   حتى بعد إغلاق المتصفح أو تحديث الصفحة
+   ========================================================= */
+const EXCEL_HANDLE_DB = 'school_excel_link_db_v1';
+const EXCEL_HANDLE_STORE = 'handles';
+const EXCEL_HANDLE_KEY = 'linked_xlsx_handle';
+
+function openHandleDB() {
+  return new Promise((resolve, reject) => {
+    if (!window.indexedDB) return reject(new Error('IndexedDB not supported'));
+    const req = indexedDB.open(EXCEL_HANDLE_DB, 1);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(EXCEL_HANDLE_STORE)) {
+        db.createObjectStore(EXCEL_HANDLE_STORE);
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveExcelHandleToDB(handle) {
+  try {
+    const db = await openHandleDB();
+    const tx = db.transaction(EXCEL_HANDLE_STORE, 'readwrite');
+    tx.objectStore(EXCEL_HANDLE_STORE).put(handle, EXCEL_HANDLE_KEY);
+  } catch (e) {
+    console.warn('Could not persist file handle:', e);
+  }
+}
+
+async function loadExcelHandleFromDB() {
+  try {
+    const db = await openHandleDB();
+    return await new Promise((resolve) => {
+      const tx = db.transaction(EXCEL_HANDLE_STORE, 'readonly');
+      const req = tx.objectStore(EXCEL_HANDLE_STORE).get(EXCEL_HANDLE_KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => resolve(null);
+    });
+  } catch (e) {
+    return null;
+  }
+}
+
+async function clearExcelHandleFromDB() {
+  linkedExcelFileHandle = null;
+  try {
+    const db = await openHandleDB();
+    const tx = db.transaction(EXCEL_HANDLE_STORE, 'readwrite');
+    tx.objectStore(EXCEL_HANDLE_STORE).delete(EXCEL_HANDLE_KEY);
+  } catch (e) {
+    console.warn(e);
+  }
+  updateLinkedExcelUI();
+  showToast('تم فك ارتباط ملف Excel؛ سيتم التصدير كملفات مستقلة جديدة');
+}
+
+async function verifyHandlePermission(handle, withWrite = true) {
+  if (!handle) return false;
+  const opts = { mode: withWrite ? 'readwrite' : 'read' };
+  if ((await handle.queryPermission(opts)) === 'granted') return true;
+  if ((await handle.requestPermission(opts)) === 'granted') return true;
+  return false;
+}
+
+let linkedExcelFileHandle = null;
+
+function updateLinkedExcelUI() {
+  const badge = document.getElementById('linkedExcelStatus');
+  const unlinkBtn = document.getElementById('unlinkExcelBtn');
+  if (!badge) return;
+
+  if (linkedExcelFileHandle && linkedExcelFileHandle.name) {
+    badge.textContent = `✅ الملف المرتبط: ${linkedExcelFileHandle.name} (أي تصدير سيضيف البيانات الجديدة في نفس هذا الملف تلقائياً)`;
+    if (unlinkBtn) unlinkBtn.classList.remove('hidden');
+  } else {
+    badge.textContent = 'لم يتم ربط ملف Excel بعد — اضغط "اختيار / ربط ملف Excel" مرة واحدة ليُحفظ الإلحاق في نفس الملف';
+    if (unlinkBtn) unlinkBtn.classList.add('hidden');
+  }
+}
+
+async function selectTargetExcelFile() {
+  if (!window.showSaveFilePicker && !window.showOpenFilePicker) {
+    showToast('متصفح الجوال/الحالي لا يدعم الكتابة المباشرة على ملفات الجهاز؛ استخدم Chrome أو Edge على اللابتوب');
+    return;
+  }
+
+  // خيار فتح ملف إكسل موجود مسبقاً أو إنشاء ملف جديد للربط الدائم
+  let chosenHandle = null;
+  try {
+    if (window.showOpenFilePicker) {
+      const [handle] = await window.showOpenFilePicker({
+        multiple: false,
+        types: [{
+          description: 'ملف إكسل Excel (.xlsx)',
+          accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
+        }]
+      });
+      chosenHandle = handle;
+    }
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      // إذا ألغى المستخدم نافذة الفتح، نعرض له نافذة إنشاء ملف جديد باسم يختاره
+      try {
+        if (window.showSaveFilePicker) {
+          chosenHandle = await window.showSaveFilePicker({
+            suggestedName: 'سجل_الصادر_والوارد_المستمر.xlsx',
+            types: [{
+              description: 'ملف إكسل Excel (.xlsx)',
+              accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
+            }]
+          });
+        }
+      } catch (e2) {
+        return;
+      }
+    }
+  }
+
+  if (!chosenHandle && window.showSaveFilePicker) {
+    try {
+      chosenHandle = await window.showSaveFilePicker({
+        suggestedName: 'سجل_الصادر_والوارد_المستمر.xlsx',
+        types: [{
+          description: 'ملف إكسل Excel (.xlsx)',
+          accept: { 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'] }
+        }]
+      });
+    } catch (e) {
+      return;
+    }
+  }
+
+  if (chosenHandle) {
+    const granted = await verifyHandlePermission(chosenHandle, true);
+    if (!granted) {
+      showToast('يرجى السماح بصلاحية التعديل على الملف المختار');
+      return;
+    }
+    linkedExcelFileHandle = chosenHandle;
+    await saveExcelHandleToDB(chosenHandle);
+    updateLinkedExcelUI();
+    showToast(`تم ربط الملف (${chosenHandle.name}) بنجاح — جاري مزامنة البيانات...`);
+    await appendRecordsToLinkedExcel('all');
+  }
+}
+
+function parseExistingRecordsFromWorkbook(wb) {
+  const sheetName = wb.SheetNames.find(n => n.includes('الكل') || n.includes('سجل')) || wb.SheetNames[0];
+  if (!sheetName) return [];
+  const ws = wb.Sheets[sheetName];
+  const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+  const parsed = [];
+
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (!Array.isArray(row) || row.length < 6) continue;
+    const typeVal = String(row[1] || '').trim();
+    const numVal = String(row[2] || '').trim();
+    const dateVal = String(row[3] || '').trim();
+    const subjVal = String(row[5] || '').trim();
+
+    if ((typeVal === 'صادر' || typeVal === 'وارد') && numVal && subjVal) {
+      parsed.push({
+        id: `${Date.now()}_${i}_${Math.random().toString(36).slice(2, 6)}`,
+        type: typeVal,
+        number: numVal,
+        date: dateVal || new Date().toISOString().slice(0, 10),
+        hijri: String(row[4] || '').trim() === '-' ? '' : String(row[4] || '').trim(),
+        subject: subjVal,
+        entity: String(row[6] || '').trim() || 'غير محدد',
+        status: String(row[7] || '').trim() || 'منجزة',
+        staff: String(row[8] || '').trim() === '-' ? '' : String(row[8] || '').trim(),
+        attachments: String(row[9] || '').trim() || 'بدون',
+        link: '',
+        notes: String(row[10] || '').trim() === '-' ? '' : String(row[10] || '').trim(),
+        updatedAt: new Date().toISOString()
+      });
+    }
+  }
+  return parsed;
+}
+
+async function appendRecordsToLinkedExcel(scopeMode = 'all') {
+  if (typeof XLSX === 'undefined') {
+    showToast('يرجى التأكد من الاتصال بالإنترنت لتحميل مكتبة Excel');
+    return false;
+  }
+
+  if (!linkedExcelFileHandle) {
+    linkedExcelFileHandle = await loadExcelHandleFromDB();
+    updateLinkedExcelUI();
+  }
+
+  if (!linkedExcelFileHandle) {
+    await selectTargetExcelFile();
+    return Boolean(linkedExcelFileHandle);
+  }
+
+  try {
+    const granted = await verifyHandlePermission(linkedExcelFileHandle, true);
+    if (!granted) {
+      showToast('اضغط سماح لتحديث ملف Excel المرتبط على جهازك');
+      return false;
+    }
+
+    const file = await linkedExcelFileHandle.getFile();
+    const arrayBuffer = await file.arrayBuffer();
+    let existingList = [];
+
+    if (arrayBuffer.byteLength > 0) {
+      const existingWb = XLSX.read(arrayBuffer, { type: 'array' });
+      existingList = parseExistingRecordsFromWorkbook(existingWb);
+    }
+
+    // تحديد البيانات المراد إلحاقها حسب الزر المضغوط (الكل / صادر / وارد / المعروض)
+    let sourceRecords = records;
+    if (scopeMode === 'صادر') {
+      sourceRecords = records.filter(r => r.type === 'صادر');
+    } else if (scopeMode === 'وارد') {
+      sourceRecords = records.filter(r => r.type === 'وارد');
+    } else if (scopeMode === 'filtered') {
+      sourceRecords = getFilteredRecords();
+    }
+
+    // دمج ذكي: إذا كانت المعاملة موجودة بنفس (النوع + رقم القيد) تُحدَّث بياناتها، وإذا كانت جديدة تُضاف في الملف
+    const mergedMap = new Map();
+    existingList.forEach(item => {
+      mergedMap.set(`${item.type}__${item.number}`, item);
+    });
+
+    let addedCount = 0;
+    let updatedCount = 0;
+    sourceRecords.forEach(r => {
+      const key = `${r.type}__${r.number}`;
+      if (!mergedMap.has(key)) {
+        mergedMap.set(key, r);
+        addedCount++;
+      } else {
+        mergedMap.set(key, { ...mergedMap.get(key), ...r });
+        updatedCount++;
+      }
+    });
+
+    const finalCombinedList = Array.from(mergedMap.values());
+
+    // مزامنة السجلات المستوردة من الملف داخل البرنامج أيضاً
+    const appMap = new Map();
+    records.forEach(r => appMap.set(`${r.type}__${r.number}`, r));
+    finalCombinedList.forEach(item => {
+      const key = `${item.type}__${item.number}`;
+      if (!appMap.has(key)) {
+        appMap.set(key, item);
+      }
+    });
+    records = Array.from(appMap.values());
+    saveRecords();
+    renderAll();
+
+    // بناء مصنف Excel شامل ومرتب وكتابته في نفس الملف
+    const newWb = XLSX.utils.book_new();
+    newWb.Workbook = { Views: [{ RTL: true }] };
+
+    const headers = ['م', 'النوع', 'رقم القيد', 'التاريخ الميلادي', 'التاريخ الهجري', 'موضوع المعاملة', 'الجهة', 'الحالة', 'الموظف المختص', 'المرفقات', 'ملاحظات'];
+    const colsWidth = [
+      { wch: 6 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 15 },
+      { wch: 36 }, { wch: 24 }, { wch: 15 }, { wch: 20 }, { wch: 14 }, { wch: 25 }
+    ];
+
+    function buildSheet(list, titleText, sheetName) {
+      const rows = [
+        [`${schoolSettings.adminDept} — ${schoolSettings.schoolName}`],
+        [`${titleText} (${schoolSettings.academicYear})`],
+        [],
+        headers
+      ];
+      list.forEach((r, idx) => {
+        rows.push([
+          idx + 1, r.type, r.number, r.date, r.hijri || '-',
+          r.subject, r.entity, r.status, r.staff || '-',
+          r.attachments || 'بدون', r.notes || '-'
+        ]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!views'] = [{ rightToLeft: true }];
+      ws['!merges'] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } }
+      ];
+      ws['!cols'] = colsWidth;
+      styleWorksheet(ws, rows.length, 11, 3);
+      XLSX.utils.book_append_sheet(newWb, ws, sheetName.slice(0, 30));
+    }
+
+    buildSheet(finalCombinedList, 'سجل جميع المعاملات (الصادر والوارد)', 'الكل');
+    buildSheet(finalCombinedList.filter(r => r.type === 'صادر'), 'سجل المعاملات الصادرة', 'الصادر');
+    buildSheet(finalCombinedList.filter(r => r.type === 'وارد'), 'سجل المعاملات الواردة', 'الوارد');
+    appendCompleteStatsSheets(newWb);
+
+    const outBuffer = XLSX.write(newWb, { bookType: 'xlsx', type: 'array' });
+    const writable = await linkedExcelFileHandle.createWritable();
+    await writable.write(new Blob([outBuffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    await writable.close();
+
+    showToast(`تم الحفظ في نفس الملف (${linkedExcelFileHandle.name}): أُضيف ${addedCount} جديد، وحُدّث ${updatedCount} سجل`);
+    return true;
+  } catch (err) {
+    console.error(err);
+    showToast('تعذر الكتابة في الملف — تأكد أن ملف Excel مغلق على جهازك ثم أعد المحاولة');
+    return false;
+  }
+}
+
+// ربط أزرار التصدير العادية بالملف المرتبط تلقائياً إذا كان المستخدم قد ربط ملفاً مسبقاً
+const baseExportToExcel = exportToExcel;
+exportToExcel = async function (filterMode) {
+  if (!linkedExcelFileHandle) {
+    linkedExcelFileHandle = await loadExcelHandleFromDB();
+    updateLinkedExcelUI();
+  }
+  if (linkedExcelFileHandle) {
+    const scope = filterMode === 'all' ? 'filtered' : filterMode;
+    await appendRecordsToLinkedExcel(scope);
+    return;
+  }
+  baseExportToExcel(filterMode);
+};
+
+const baseExportUnifiedWorkbook = exportUnifiedWorkbook;
+exportUnifiedWorkbook = async function () {
+  if (!linkedExcelFileHandle) {
+    linkedExcelFileHandle = await loadExcelHandleFromDB();
+    updateLinkedExcelUI();
+  }
+  if (linkedExcelFileHandle) {
+    await appendRecordsToLinkedExcel('all');
+    return;
+  }
+  baseExportUnifiedWorkbook();
+};
+
+const baseExportStatsToExcel = exportStatsToExcel;
+exportStatsToExcel = async function () {
+  if (!linkedExcelFileHandle) {
+    linkedExcelFileHandle = await loadExcelHandleFromDB();
+    updateLinkedExcelUI();
+  }
+  if (linkedExcelFileHandle) {
+    await appendRecordsToLinkedExcel('all');
+    return;
+  }
+  baseExportStatsToExcel();
+};
+
+document.addEventListener('DOMContentLoaded', async () => {
+  linkedExcelFileHandle = await loadExcelHandleFromDB();
+  updateLinkedExcelUI();
+});
