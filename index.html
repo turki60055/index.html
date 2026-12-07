@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>نظام إدارة الصادر والوارد المدرسي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- شريط التنقل العلوي -->
+  <header class="app-header no-print">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 id="headerSchoolName">نظام إدارة الصادر والوارد المدرسي</h1>
+          <p id="headerAdminName">الكادر الإداري للتعليم — أرشفة ومتابعة المعاملات</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-outline-light" onclick="openSettingsModal()" title="إعدادات بيانات المدرسة والموظف">
+          <span>⚙️ بيانات المدرسة</span>
+        </button>
+        <button type="button" class="btn btn-outline-light" onclick="exportBackupJSON()" title="حفظ نسخة احتياطية">
+          <span>💾 نسخة احتياطية</span>
+        </button>
+        <label class="btn btn-outline-light file-label" title="استعادة نسخة احتياطية">
+          <span>📂 استعادة</span>
+          <input type="file" id="importJsonInput" accept=".json" onchange="importBackupJSON(event)" hidden />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- التبويبات الرئيسية -->
+    <nav class="tabs-bar no-print" aria-label="التبويبات الرئيسية">
+      <button type="button" class="tab-btn active" data-tab="recordsTab" onclick="switchTab('recordsTab')">
+        📋 سجل المعاملات (الصادر والوارد)
+      </button>
+      <button type="button" class="tab-btn" data-tab="statsTab" onclick="switchTab('statsTab')">
+        📊 الإحصائيات والتقارير
+      </button>
+    </nav>
+
+    <!-- القسم الأول: سجل المعاملات -->
+    <section id="recordsTab" class="tab-panel active">
+      <!-- بطاقات الإحصائيات السريعة -->
+      <div class="stats-grid no-print">
+        <div class="stat-card stat-total">
+          <div class="stat-info">
+            <span class="stat-label">إجمالي المعاملات</span>
+            <strong class="stat-value" id="statTotal">0</strong>
+          </div>
+          <div class="stat-badge">📁</div>
+        </div>
+        <div class="stat-card stat-outgoing">
+          <div class="stat-info">
+            <span class="stat-label">المعاملات الصادرة</span>
+            <strong class="stat-value" id="statOutgoing">0</strong>
+          </div>
+          <div class="stat-badge">📤</div>
+        </div>
+        <div class="stat-card stat-incoming">
+          <div class="stat-info">
+            <span class="stat-label">المعاملات الواردة</span>
+            <strong class="stat-value" id="statIncoming">0</strong>
+          </div>
+          <div class="stat-badge">📥</div>
+        </div>
+        <div class="stat-card stat-pending">
+          <div class="stat-info">
+            <span class="stat-label">تحت الإجراء / للمتابعة</span>
+            <strong class="stat-value" id="statPending">0</strong>
+          </div>
+          <div class="stat-badge">⏳</div>
+        </div>
+      </div>
+
+      <!-- نموذج إضافة / تعديل معاملة -->
+      <div class="card form-card no-print">
+        <div class="card-header">
+          <h2 id="formTitle">➕ تسجيل معاملة جديدة</h2>
+          <button type="button" id="cancelEditBtn" class="btn btn-sm btn-ghost hidden" onclick="resetForm()">
+            إلغاء التعديل ✕
+          </button>
+        </div>
+
+        <form id="recordForm" onsubmit="handleFormSubmit(event)">
+          <input type="hidden" id="recordId" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="recordType">نوع المعاملة <span class="req">*</span></label>
+              <select id="recordType" required onchange="suggestNextNumber()">
+                <option value="صادر">صادر</option>
+                <option value="وارد">وارد</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="recordNumber">رقم القيد / المعاملة <span class="req">*</span></label>
+              <input type="text" id="recordNumber" required placeholder="مثال: 101" />
+            </div>
+
+            <div class="form-group">
+              <label for="recordDate">تاريخ المعاملة <span class="req">*</span></label>
+              <input type="date" id="recordDate" required />
+            </div>
+
+            <div class="form-group">
+              <label for="recordHijri">التاريخ الهجري (اختياري)</label>
+              <input type="text" id="recordHijri" placeholder="مثال: 1447/06/15 هـ" />
+            </div>
+
+            <div class="form-group span-2">
+              <label for="recordSubject">موضوع المعاملة <span class="req">*</span></label>
+              <input type="text" id="recordSubject" required placeholder="اكتب موضوع المعاملة بوضوح..." />
+            </div>
+
+            <div class="form-group">
+              <label for="recordEntity">الجهة (المرسل إليها / الواردة منها) <span class="req">*</span></label>
+              <input type="text" id="recordEntity" list="entitiesList" required placeholder="إدارة التعليم / مكتب التعليم / ولي أمر..." />
+              <datalist id="entitiesList">
+                <option value="إدارة التعليم"></option>
+                <option value="مكتب التعليم"></option>
+                <option value="قسم الشؤون الإدارية والمالية"></option>
+                <option value="قسم الاختبارات والقبول"></option>
+                <option value="قسم التوجيه الطلابي"></option>
+                <option value="الأمن والسلامة المدرسية"></option>
+                <option value="ولي أمر طالب"></option>
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label for="recordStatus">حالة المعاملة <span class="req">*</span></label>
+              <select id="recordStatus" required>
+                <option value="منجزة">منجزة / محفوظة</option>
+                <option value="تحت الإجراء">تحت الإجراء</option>
+                <option value="بانتظار الرد">بانتظار الرد</option>
+                <option value="عاجل">عاجل</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="recordStaff">الموظف المختص / المستلم</label>
+              <input type="text" id="recordStaff" placeholder="اسم الموظف الإداري أو المستلم" />
+            </div>
+
+            <div class="form-group">
+              <label for="recordAttachments">عدد المرفقات</label>
+              <input type="text" id="recordAttachments" placeholder="بدون / 1 / ملف مرفق" />
+            </div>
+
+            <div class="form-group">
+              <label for="recordLink">رابط المرفق السحابي (Google Drive / OneDrive)</label>
+              <input type="url" id="recordLink" placeholder="https://drive.google.com/..." />
+            </div>
+
+            <div class="form-group">
+              <label for="recordNotes">ملاحظات إضافية</label>
+              <input type="text" id="recordNotes" placeholder="رقم الخطاب المرجعي أو أي ملاحظة..." />
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              💾 حفظ المعاملة
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="resetForm()">
+              🔄 مسح الحقول
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- شريط البحث والفلترة والتصدير والطباعة -->
+      <div class="card filter-card no-print">
+        <div class="filter-header">
+          <h3>🔍 البحث والفلترة والتصدير</h3>
+          <div class="export-buttons">
+            <button type="button" class="btn btn-excel" onclick="exportToExcel('all')">
+              📊 تصدير الكل Excel
+            </button>
+            <button type="button" class="btn btn-excel-out" onclick="exportToExcel('صادر')">
+              📤 تصدير الصادر Excel
+            </button>
+            <button type="button" class="btn btn-excel-in" onclick="exportToExcel('وارد')">
+              📥 تصدير الوارد Excel
+            </button>
+            <button type="button" class="btn btn-print" onclick="printSection('records')">
+              🖨️ طباعة السجل (A4)
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-grid">
+          <div class="form-group">
+            <label for="searchInput">بحث شامل</label>
+            <input type="text" id="searchInput" placeholder="ابحث برقم القيد، الموضوع، الجهة، الموظف..." oninput="renderRecords()" />
+          </div>
+
+          <div class="form-group">
+            <label for="filterType">نوع المعاملة</label>
+            <select id="filterType" onchange="renderRecords()">
+              <option value="الكل">الكل (صادر ووارد)</option>
+              <option value="صادر">الصادر فقط</option>
+              <option value="وارد">الوارد فقط</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filterStatus">الحالة</label>
+            <select id="filterStatus" onchange="renderRecords()">
+              <option value="الكل">جميع الحالات</option>
+              <option value="منجزة">منجزة</option>
+              <option value="تحت الإجراء">تحت الإجراء</option>
+              <option value="بانتظار الرد">بانتظار الرد</option>
+              <option value="عاجل">عاجل</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="filterDateFrom">من تاريخ</label>
+            <input type="date" id="filterDateFrom" onchange="renderRecords()" />
+          </div>
+
+          <div class="form-group">
+            <label for="filterDateTo">إلى تاريخ</label>
+            <input type="date" id="filterDateTo" onchange="renderRecords()" />
+          </div>
+
+          <div class="form-group filter-reset-wrap">
+            <button type="button" class="btn btn-ghost w-100" onclick="resetFilters()">
+              إعادة ضبط الفلاتر
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- منطقة الطباعة الخاصة بالسجل -->
+      <div id="recordsPrintArea" class="print-area">
+        <!-- ترويسة الطباعة الرسمية (تظهر عند الطباعة فقط) -->
+        <div class="print-only-header">
+          <div class="print-header-right">
+            <p>المملكة العربية السعودية</p>
+            <p>وزارة التعليم</p>
+            <p id="printAdminDept">الإدارة العامة للتعليم</p>
+            <p id="printSchoolName">المدرسة: ..............................</p>
+          </div>
+          <div class="print-header-center">
+            <h2 id="printReportTitle">سجل متابعة المعاملات الصادرة والواردة</h2>
+            <p id="printFilterSummary">نطاق التقرير: جميع المعاملات المسجلة</p>
+          </div>
+          <div class="print-header-left">
+            <p>العام الدراسي: <span id="printAcademicYear">1447 هـ</span></p>
+            <p>تاريخ الطباعة: <span id="printCurrentDate"></span></p>
+            <p>عدد السجلات: <span id="printRecordsCount">0</span></p>
+          </div>
+        </div>
+
+        <!-- جدول البيانات -->
+        <div class="card table-card">
+          <div class="table-responsive">
+            <table class="records-table" id="recordsTable">
+              <thead>
+                <tr>
+                  <th style="width: 45px;">م</th>
+                  <th style="width: 75px;">النوع</th>
+                  <th style="width: 90px;">رقم القيد</th>
+                  <th style="width: 115px;">التاريخ</th>
+                  <th>موضوع المعاملة</th>
+                  <th style="width: 160px;">الجهة</th>
+                  <th style="width: 105px;">الحالة</th>
+                  <th style="width: 120px;">المختص</th>
+                  <th style="width: 85px;">المرفقات</th>
+                  <th class="no-print" style="width: 120px;">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTableBody">
+                <!-- يتم ملؤها برمجياً -->
+              </tbody>
+            </table>
+          </div>
+          <div id="emptyState" class="empty-state hidden">
+            <p>📭 لا توجد معاملات مطابقة للبحث أو الفلترة الحالية.</p>
+          </div>
+        </div>
+
+        <!-- تذييل الطباعة الرسمي -->
+        <div class="print-only-footer">
+          <div class="sign-box">
+            <strong>الموظف الإداري المختص</strong>
+            <p id="printStaffSign">الاسم: ..............................</p>
+            <p>التوقيع: ............................</p>
+          </div>
+          <div class="sign-box stamp-box">
+            <div class="stamp-circle">الختم الرسمي</div>
+          </div>
+          <div class="sign-box">
+            <strong>مدير / مديرة المدرسة</strong>
+            <p id="printPrincipalSign">الاسم: ..............................</p>
+            <p>التوقيع: ............................</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- القسم الثاني: الإحصائيات والتقارير -->
+    <section id="statsTab" class="tab-panel">
+      <div class="card no-print">
+        <div class="filter-header">
+          <h3>📊 لوحة الإحصائيات والتحليل التفصيلي</h3>
+          <div class="export-buttons">
+            <button type="button" class="btn btn-excel" onclick="exportStatsToExcel()">
+              📥 تصدير الإحصائيات Excel
+            </button>
+            <button type="button" class="btn btn-print" onclick="printSection('stats')">
+              🖨️ طباعة تقرير الإحصائيات (A4)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="statsPrintArea" class="print-area">
+        <div class="print-only-header">
+          <div class="print-header-right">
+            <p>المملكة العربية السعودية</p>
+            <p>وزارة التعليم</p>
+            <p id="statsPrintAdminDept">الإدارة العامة للتعليم</p>
+            <p id="statsPrintSchoolName">المدرسة: ..............................</p>
+          </div>
+          <div class="print-header-center">
+            <h2>التقرير الإحصائي للصادر والوارد المدرسي</h2>
+            <p>تحليل الأداء الإداري وحركة المعاملات</p>
+          </div>
+          <div class="print-header-left">
+            <p>العام الدراسي: <span id="statsPrintAcademicYear">1447 هـ</span></p>
+            <p>تاريخ التقرير: <span id="statsPrintCurrentDate"></span></p>
+          </div>
+        </div>
+
+        <!-- ملخص الأرقام -->
+        <div class="stats-summary-cards">
+          <div class="summary-box">
+            <span>إجمالي المعاملات</span>
+            <strong id="repTotal">0</strong>
+          </div>
+          <div class="summary-box">
+            <span>الصادر (النسبة)</span>
+            <strong id="repOutgoing">0 (0%)</strong>
+          </div>
+          <div class="summary-box">
+            <span>الوارد (النسبة)</span>
+            <strong id="repIncoming">0 (0%)</strong>
+          </div>
+          <div class="summary-box">
+            <span>نسبة الإنجاز</span>
+            <strong id="repCompletionRate">0%</strong>
+          </div>
+        </div>
+
+        <div class="stats-tables-grid">
+          <!-- توزيع المعاملات حسب الحالة -->
+          <div class="card">
+            <h4 class="section-subtitle">📌 توزيع المعاملات حسب الحالة</h4>
+            <table class="records-table compact-table">
+              <thead>
+                <tr>
+                  <th>الحالة</th>
+                  <th>العدد</th>
+                  <th>النسبة المئوية</th>
+                  <th class="no-print">التمثيل البصري</th>
+                </tr>
+              </thead>
+              <tbody id="statusStatsBody"></tbody>
+            </table>
+          </div>
+
+          <!-- أعلى الجهات تعاملاً -->
+          <div class="card">
+            <h4 class="section-subtitle">🏢 أكثر الجهات مراسلة (صادر / وارد)</h4>
+            <table class="records-table compact-table">
+              <thead>
+                <tr>
+                  <th>الجهة</th>
+                  <th>صادر</th>
+                  <th>وارد</th>
+                  <th>الإجمالي</th>
+                </tr>
+              </thead>
+              <tbody id="entityStatsBody"></tbody>
+            </table>
+          </div>
+
+          <!-- الإحصائية الشهرية -->
+          <div class="card span-full">
+            <h4 class="section-subtitle">📅 حركة المعاملات الشهرية</h4>
+            <table class="records-table compact-table">
+              <thead>
+                <tr>
+                  <th>الشهر / السنة</th>
+                  <th>المعاملات الصادرة</th>
+                  <th>المعاملات الواردة</th>
+                  <th>الإجمالي الشهري</th>
+                </tr>
+              </thead>
+              <tbody id="monthlyStatsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="print-only-footer">
+          <div class="sign-box">
+            <strong>معد التقرير (الموظف الإداري)</strong>
+            <p id="statsStaffSign">الاسم: ..............................</p>
+            <p>التوقيع: ............................</p>
+          </div>
+          <div class="sign-box stamp-box">
+            <div class="stamp-circle">الختم الرسمي</div>
+          </div>
+          <div class="sign-box">
+            <strong>يعتمد / مدير المدرسة</strong>
+            <p id="statsPrincipalSign">الاسم: ..............................</p>
+            <p>التوقيع: ............................</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- نافذة إعدادات المدرسة (Modal) -->
+  <div id="settingsModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ إعدادات بيانات المدرسة والترويسة الرسمية</h3>
+        <button type="button" class="btn-close" onclick="closeSettingsModal()">✕</button>
+      </div>
+      <form onsubmit="saveSchoolSettings(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="setAdminDept">إدارة التعليم</label>
+            <input type="text" id="setAdminDept" placeholder="مثال: الإدارة العامة للتعليم بمنطقة نجران" />
+          </div>
+          <div class="form-group">
+            <label for="setSchoolName">اسم المدرسة</label>
+            <input type="text" id="setSchoolName" placeholder="مثال: متوسطة وثانوية..." />
+          </div>
+          <div class="form-group">
+            <label for="setAcademicYear">العام الدراسي</label>
+            <input type="text" id="setAcademicYear" placeholder="مثال: 1447 هـ" />
+          </div>
+          <div class="form-group">
+            <label for="setStaffName">اسم الموظف الإداري</label>
+            <input type="text" id="setStaffName" placeholder="الاسم الثلاثي للموظف الإداري" />
+          </div>
+          <div class="form-group span-2">
+            <label for="setPrincipalName">اسم مدير / مديرة المدرسة</label>
+            <input type="text" id="setPrincipalName" placeholder="الاسم الثلاثي لمدير المدرسة" />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">💾 حفظ الإعدادات</button>
+          <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()">إغلاق</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- إشعار عائم (Toast) -->
+  <div id="toast" class="toast no-print"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
