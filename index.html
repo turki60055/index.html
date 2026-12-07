@@ -220,15 +220,15 @@
         </div>
           <div class="export-buttons append-excel-bar">
             <button type="button" class="btn btn-excel" id="linkExcelFileBtn" onclick="selectTargetExcelFile()">
-              🔗 اختيار / ربط ملف Excel على الجهاز
+              🔗 اختيار / ربط ملف Excel للمزامنة التلقائية
             </button>
-            <button type="button" class="btn btn-excel-out" id="appendExcelBtn" onclick="appendRecordsToLinkedExcel()">
-              ➕ تحديث وإلحاق البيانات في نفس الملف الآن
+            <button type="button" class="btn btn-excel-out" id="appendExcelBtn" onclick="syncLinkedExcelNow(false)">
+              🔄 مزامنة يدوية الآن
             </button>
             <button type="button" class="btn btn-sm btn-ghost hidden" id="unlinkExcelBtn" onclick="clearExcelHandleFromDB()">
               ✖️ فك الارتباط
             </button>
-            <span id="linkedExcelStatus" class="linked-excel-badge">لم يتم ربط ملف Excel بعد — اربط ملفك مرة واحدة ليتم تحديثه وإضافة الجديد فيه دائماً</span>
+            <span id="linkedExcelStatus" class="linked-excel-badge">لم يتم ربط ملف Excel بعد — اربط ملفك مرة واحدة ليتم تحديثه تلقائياً عند كل إضافة أو تعديل أو حذف</span>
           </div>
 
 
