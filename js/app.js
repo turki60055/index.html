@@ -1076,17 +1076,17 @@ function styleWorksheet(ws, totalRows, totalCols, headerRowIndex) {
 
       if (r === 0) {
         ws[cellRef].s = {
-          font: { name: 'Simplified Arabic', sz: 15, bold: true, color: { rgb: '0F4C5C' } },
+          font: { name: 'Traditional Arabic', sz: 15, bold: true, color: { rgb: '0F4C5C' } },
           alignment: { horizontal: 'center', vertical: 'center' }
         };
       } else if (r === 1) {
         ws[cellRef].s = {
-          font: { name: 'Simplified Arabic', sz: 13, bold: true, color: { rgb: '334155' } },
+          font: { name: 'Traditional Arabic', sz: 13, bold: true, color: { rgb: '334155' } },
           alignment: { horizontal: 'center', vertical: 'center' }
         };
       } else if (r === headerRowIndex) {
         ws[cellRef].s = {
-          font: { name: 'Simplified Arabic', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
+          font: { name: 'Traditional Arabic', sz: 12, bold: true, color: { rgb: 'FFFFFF' } },
           fill: { fgColor: { rgb: '0F4C5C' } },
           alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
           border: borderThin
@@ -1094,7 +1094,7 @@ function styleWorksheet(ws, totalRows, totalCols, headerRowIndex) {
       } else if (r > headerRowIndex) {
         const isTotalRow = r === totalRows - 1 && String(ws[cellRef].v || '').includes('الإجمالي');
         ws[cellRef].s = {
-          font: { name: 'Simplified Arabic', sz: 11, bold: true, color: { rgb: '0F172A' } },
+          font: { name: 'Traditional Arabic', sz: 11, bold: true, color: { rgb: '0F172A' } },
           fill: { fgColor: { rgb: isTotalRow ? 'E6F2F5' : (r % 2 === 0 ? 'F8FAFC' : 'FFFFFF') } },
           alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
           border: borderThin

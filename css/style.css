@@ -27,7 +27,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: "Traditional Arabic", "Simplified Arabic", "Segoe UI", Tahoma, Arial, sans-serif !important;
+  font-family: "Traditional Arabic", "Simplified Arabic", Tahoma, "Segoe UI", sans-serif !important;
   font-weight: 700 !important;
 }
 
@@ -919,7 +919,7 @@ input:focus, select:focus {
   * {
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
-    font-family: "Traditional Arabic", "Simplified Arabic", "Segoe UI", Tahoma, Arial, sans-serif !important;
+    font-family: "Traditional Arabic", "Simplified Arabic", Tahoma, "Segoe UI", sans-serif !important;
     font-weight: 700 !important;
   }
 
