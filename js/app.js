@@ -176,7 +176,7 @@ function applySettingsToUI() {
       : `${aDept} — أرشفة ومتابعة المعاملات`;
 
   document.getElementById('printAdminDept').textContent = aDept;
-  document.getElementById('printSchoolName').textContent = `المدرسة: ${sName}`;
+  document.getElementById('printSchoolName').textContent = sName;
   document.getElementById('printAcademicYear').textContent = year;
   document.getElementById('printStaffRoleTitle').textContent = staffTitle;
   document.getElementById('printStaffSign').textContent = `الاسم: ${staff}`;
@@ -184,7 +184,7 @@ function applySettingsToUI() {
   document.getElementById('printPrincipalSign').textContent = `الاسم: ${principal}`;
 
   document.getElementById('statsPrintAdminDept').textContent = aDept;
-  document.getElementById('statsPrintSchoolName').textContent = `المدرسة: ${sName}`;
+  document.getElementById('statsPrintSchoolName').textContent = sName;
   document.getElementById('statsPrintAcademicYear').textContent = year;
   document.getElementById('statsStaffRoleTitle').textContent = staffTitle;
   document.getElementById('statsStaffSign').textContent = `الاسم: ${staff}`;
