@@ -473,12 +473,11 @@ function editRecord(id) {
 }
 
 function deleteRecord(id) {
-  if (!confirm('هل أنت متأكد من حذف هذه المعاملة نهائياً؟')) return;
+  if (!confirm('هل أنت متأكد من حذف هذه المعاملة من البرنامج؟ (لن يتم حذفها من ملف Excel المرتبط)')) return;
   records = records.filter(r => r.id !== id);
   saveRecords();
   renderAll();
-  showToast('تم حذف المعاملة');
-  triggerAutoExcelSync();
+  showToast('تم حذف المعاملة من البرنامج وبقيت محفوظة في ملف Excel');
 }
 
 function resetForm() {
@@ -1407,7 +1406,7 @@ function updateLinkedExcelUI(customText) {
   if (!badge) return;
 
   if (linkedExcelFileHandle && linkedExcelFileHandle.name) {
-    badge.textContent = customText || `⚡ مزامنة تلقائية مفعّلة مع: ${linkedExcelFileHandle.name} (يتحدث فوراً عند أي إضافة أو تعديل أو حذف)`;
+    badge.textContent = customText || `⚡ مزامنة تلقائية مفعّلة مع: ${linkedExcelFileHandle.name} (إضافة وتعديل تلقائي فقط — الحذف من داخل Excel فقط)`;
     if (unlinkBtn) unlinkBtn.classList.remove('hidden');
   } else {
     badge.textContent = customText || 'لم يتم ربط ملف Excel بعد — اضغط "اختيار / ربط ملف Excel" لتفعيل التحديث التلقائي الفوري';
@@ -1563,28 +1562,47 @@ async function syncLinkedExcelNow(isSilentAuto = false, mergeExistingOnFirstLink
       return false;
     }
 
-    // عند أول ربط بملف إكسل موجود مسبقاً، ندمج بياناته القديمة مع بيانات البرنامج حتى لا يضيع أي سجل سابق
-    if (mergeExistingOnFirstLink) {
-      const file = await linkedExcelFileHandle.getFile();
-      const arrayBuffer = await file.arrayBuffer();
-      if (arrayBuffer.byteLength > 0) {
-        const existingWb = XLSX.read(arrayBuffer, { type: 'array' });
-        const existingList = parseExistingRecordsFromWorkbook(existingWb);
-        const appMap = new Map();
-        records.forEach(r => appMap.set(`${r.type}__${r.number}`, r));
-        existingList.forEach(item => {
-          const key = `${item.type}__${item.number}`;
-          if (!appMap.has(key)) {
-            appMap.set(key, item);
-          }
-        });
-        records = Array.from(appMap.values());
-        saveRecords();
-        renderAll();
-      }
+    // قراءة السجلات الحالية في ملف Excel والحفاظ عليها دائماً (الحذف في البرنامج لا يحذف من Excel)
+    const file = await linkedExcelFileHandle.getFile();
+    const arrayBuffer = await file.arrayBuffer();
+    let existingExcelList = [];
+    if (arrayBuffer.byteLength > 0) {
+      const existingWb = XLSX.read(arrayBuffer, { type: 'array' });
+      existingExcelList = parseExistingRecordsFromWorkbook(existingWb);
     }
 
-    // كتابة الحالة الكاملة والمحدثة للبرنامج مباشرة في ملف Excel (تُعكس الإضافة والتعديل والحذف فوراً)
+    if (mergeExistingOnFirstLink && existingExcelList.length > 0) {
+      const appMap = new Map();
+      records.forEach(r => appMap.set(`${r.type}__${r.number}`, r));
+      existingExcelList.forEach(item => {
+        const key = `${item.type}__${item.number}`;
+        if (!appMap.has(key)) {
+          appMap.set(key, item);
+        }
+      });
+      records = Array.from(appMap.values());
+      saveRecords();
+      renderAll();
+    }
+
+    // بناء قائمة ملف Excel بحيث تضم:
+    // 1) كل السجلات الموجودة مسبقاً في ملف Excel (حتى لو حُذفت من واجهة البرنامج)
+    // 2) إضافة أو تحديث معاملات البرنامج الحالية فقط دون حذف أي سجل من ملف Excel
+    const excelCombinedMap = new Map();
+    existingExcelList.forEach(item => {
+      excelCombinedMap.set(`${item.type}__${item.number}`, item);
+    });
+    records.forEach(r => {
+      const key = `${r.type}__${r.number}`;
+      if (excelCombinedMap.has(key)) {
+        excelCombinedMap.set(key, { ...excelCombinedMap.get(key), ...r });
+      } else {
+        excelCombinedMap.set(key, r);
+      }
+    });
+    const recordsForExcel = Array.from(excelCombinedMap.values());
+
+    // كتابة السجلات المدمجة (إضافة وتعديل فقط دون حذف) في ملف Excel المرتبط
     const newWb = XLSX.utils.book_new();
     newWb.Workbook = { Views: [{ RTL: true }] };
 
@@ -1620,9 +1638,9 @@ async function syncLinkedExcelNow(isSilentAuto = false, mergeExistingOnFirstLink
       XLSX.utils.book_append_sheet(newWb, ws, sheetName.slice(0, 30));
     }
 
-    buildSheet(records, 'سجل جميع المعاملات (الصادر والوارد)', 'الكل');
-    buildSheet(records.filter(r => r.type === 'صادر'), 'سجل المعاملات الصادرة', 'الصادر');
-    buildSheet(records.filter(r => r.type === 'وارد'), 'سجل المعاملات الواردة', 'الوارد');
+    buildSheet(recordsForExcel, 'سجل جميع المعاملات (الصادر والوارد)', 'الكل');
+    buildSheet(recordsForExcel.filter(r => r.type === 'صادر'), 'سجل المعاملات الصادرة', 'الصادر');
+    buildSheet(recordsForExcel.filter(r => r.type === 'وارد'), 'سجل المعاملات الواردة', 'الوارد');
     appendCompleteStatsSheets(newWb);
 
     const outBuffer = XLSX.write(newWb, { bookType: 'xlsx', type: 'array' });

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>نظام إدارة الصادر والوارد المدرسي</title>
   <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
-  <link rel="stylesheet" href="css/style.css?v=17" />
+  <link rel="stylesheet" href="css/style.css?v=18" />
 </head>
 <body>
   <!-- شريط التنقل العلوي -->
@@ -232,7 +232,7 @@
             <button type="button" class="btn btn-sm btn-ghost hidden" id="unlinkExcelBtn" onclick="clearExcelHandleFromDB()">
               ✖️ فك الارتباط
             </button>
-            <span id="linkedExcelStatus" class="linked-excel-badge">لم يتم ربط ملف Excel بعد — اربط ملفك مرة واحدة ليتم تحديثه تلقائياً عند كل إضافة أو تعديل أو حذف</span>
+            <span id="linkedExcelStatus" class="linked-excel-badge">لم يتم ربط ملف Excel بعد — اربط ملفك مرة واحدة ليُضاف ويُحدّث تلقائياً دون أن يُحذف منه عند الحذف في البرنامج</span>
           </div>
 
 
@@ -612,6 +612,6 @@
   <!-- إشعار عائم (Toast) -->
   <div id="toast" class="toast no-print"></div>
 
-  <script src="js/app.js?v=17"></script>
+  <script src="js/app.js?v=18"></script>
 </body>
 </html>
