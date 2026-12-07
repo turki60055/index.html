@@ -706,3 +706,354 @@ function showToast(message) {
     toast.classList.remove('show');
   }, 3000);
 }
+
+
+// توسعة إعدادات المدرسة لتشمل شعار المدرسة
+schoolSettings.schoolLogo = schoolSettings.schoolLogo || '';
+
+const originalApplySettingsToUI = applySettingsToUI;
+applySettingsToUI = function () {
+  originalApplySettingsToUI();
+  const logo = schoolSettings.schoolLogo || '';
+  const printLogo = document.getElementById('printCenterLogo');
+  const statsLogo = document.getElementById('statsPrintCenterLogo');
+  const previewWrap = document.getElementById('logoPreviewWrap');
+  const previewImg = document.getElementById('logoPreviewImg');
+
+  if (printLogo) {
+    if (logo) {
+      printLogo.src = logo;
+      printLogo.classList.remove('hidden');
+    } else {
+      printLogo.src = '';
+      printLogo.classList.add('hidden');
+    }
+  }
+
+  if (statsLogo) {
+    if (logo) {
+      statsLogo.src = logo;
+      statsLogo.classList.remove('hidden');
+    } else {
+      statsLogo.src = '';
+      statsLogo.classList.add('hidden');
+    }
+  }
+
+  if (previewWrap && previewImg) {
+    if (logo) {
+      previewImg.src = logo;
+      previewWrap.classList.remove('hidden');
+    } else {
+      previewImg.src = '';
+      previewWrap.classList.add('hidden');
+    }
+  }
+};
+
+const originalOpenSettingsModal = openSettingsModal;
+openSettingsModal = function () {
+  originalOpenSettingsModal();
+  const removeBgCheckbox = document.getElementById('setRemoveLogoBg');
+  if (removeBgCheckbox) removeBgCheckbox.checked = true;
+  applySettingsToUI();
+};
+
+const originalSaveSchoolSettings = saveSchoolSettings;
+saveSchoolSettings = function (event) {
+  event.preventDefault();
+  const currentLogo = schoolSettings.schoolLogo || '';
+  schoolSettings = {
+    adminDept: document.getElementById('setAdminDept').value.trim() || 'الإدارة العامة للتعليم',
+    schoolName: document.getElementById('setSchoolName').value.trim() || 'المدرسة',
+    academicYear: document.getElementById('setAcademicYear').value.trim() || '1447 هـ',
+    staffName: document.getElementById('setStaffName').value.trim(),
+    principalName: document.getElementById('setPrincipalName').value.trim(),
+    schoolLogo: currentLogo
+  };
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(schoolSettings));
+  applySettingsToUI();
+  closeSettingsModal();
+  showToast('تم حفظ بيانات المدرسة والشعار بنجاح');
+};
+
+function handleLogoUpload(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+
+  const removeBg = document.getElementById('setRemoveLogoBg') ? document.getElementById('setRemoveLogoBg').checked : true;
+  const reader = new FileReader();
+
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const maxDim = 400;
+      let w = img.width;
+      let h = img.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+
+      if (removeBg) {
+        try {
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+          // إزالة الخلفيات البيضاء أو شبه البيضاء المحيطة بالشعار مع تنعيم الحواف
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const minC = Math.min(r, g, b);
+            const maxC = Math.max(r, g, b);
+            const brightness = (r + g + b) / 3;
+            const saturation = maxC - minC;
+
+            if (brightness >= 242 && saturation <= 18) {
+              data[i + 3] = 0;
+            } else if (brightness >= 225 && saturation <= 22) {
+              const alphaFactor = (242 - brightness) / 17;
+              data[i + 3] = Math.round(data[i + 3] * Math.max(0, Math.min(1, alphaFactor)));
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+        } catch (err) {
+          console.warn('تعذر إزالة الخلفية تلقائياً لهذه الصورة:', err);
+        }
+      }
+
+      schoolSettings.schoolLogo = canvas.toDataURL('image/png');
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(schoolSettings));
+      applySettingsToUI();
+      showToast(removeBg ? 'تمت إضافة الشعار وإزالة الخلفية بنجاح' : 'تمت إضافة الشعار بنجاح');
+    };
+    img.src = e.target.result;
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function clearSchoolLogo() {
+  schoolSettings.schoolLogo = '';
+  const fileInput = document.getElementById('setSchoolLogo');
+  if (fileInput) fileInput.value = '';
+  localStorage.setItem(SETTINGS_KEY, JSON.stringify(schoolSettings));
+  applySettingsToUI();
+  showToast('تم حذف شعار المدرسة');
+}
+
+// ضبط زر مسح الحقول ليمسح رقم القيد أولاً ثم يهيئ القيم الافتراضية النظيفة
+resetForm = function () {
+  const form = document.getElementById('recordForm');
+  if (form) form.reset();
+  document.getElementById('recordId').value = '';
+  document.getElementById('recordNumber').value = '';
+  document.getElementById('recordHijri').value = '';
+  document.getElementById('recordSubject').value = '';
+  document.getElementById('recordEntity').value = '';
+  document.getElementById('recordStaff').value = '';
+  document.getElementById('recordAttachments').value = '';
+  document.getElementById('recordLink').value = '';
+  document.getElementById('recordNotes').value = '';
+  document.getElementById('formTitle').textContent = '➕ تسجيل معاملة جديدة';
+  document.getElementById('submitBtn').textContent = '💾 حفظ المعاملة';
+  document.getElementById('cancelEditBtn').classList.add('hidden');
+  setDefaultDate();
+  suggestNextNumber();
+};
+
+// فتح نافذة معاينة المعاملة عند الضغط على صف المعاملة في الجدول
+function openRecordPreview(id) {
+  const rec = records.find(r => r.id === id);
+  if (!rec) return;
+
+  const modal = document.getElementById('previewModal');
+  const title = document.getElementById('previewModalTitle');
+  const body = document.getElementById('previewModalBody');
+  const editBtn = document.getElementById('previewEditBtn');
+
+  title.textContent = `📄 معاينة معاملة (${rec.type}) رقم: ${escapeHTML(rec.number)}`;
+
+  const linkHtml = rec.link
+    ? `<a href="${escapeHTML(rec.link)}" target="_blank" rel="noopener">فتح المرفق السحابي 🔗</a>`
+    : 'لا يوجد رابط مرفق';
+
+  body.innerHTML = `
+    <div class="preview-item">
+      <span class="preview-label">نوع المعاملة</span>
+      <span class="preview-value"><span class="badge ${rec.type === 'صادر' ? 'badge-out' : 'badge-in'}">${escapeHTML(rec.type)}</span></span>
+    </div>
+    <div class="preview-item">
+      <span class="preview-label">رقم القيد / المعاملة</span>
+      <span class="preview-value">${escapeHTML(rec.number)}</span>
+    </div>
+    <div class="preview-item">
+      <span class="preview-label">التاريخ الميلادي</span>
+      <span class="preview-value">${escapeHTML(rec.date || '-')}</span>
+    </div>
+    <div class="preview-item">
+      <span class="preview-label">التاريخ الهجري</span>
+      <span class="preview-value">${escapeHTML(rec.hijri || '-')}</span>
+    </div>
+    <div class="preview-item full-row">
+      <span class="preview-label">موضوع المعاملة</span>
+      <span class="preview-value">${escapeHTML(rec.subject || '-')}</span>
+    </div>
+    <div class="preview-item">
+      <span class="preview-label">الجهة</span>
+      <span class="preview-value">${escapeHTML(rec.entity || '-')}</span>
+    </div>
+    <div class="preview-item">
+      <span class="preview-label">حالة المعاملة</span>
+      <span class="preview-value"><span class="badge ${getStatusBadgeClass(rec.status)}">${escapeHTML(rec.status)}</span></span>
+    </div>
+    <div class="preview-item">
+      <span class="preview-label">الموظف المختص / المستلم</span>
+      <span class="preview-value">${escapeHTML(rec.staff || '-')}</span>
+    </div>
+    <div class="preview-item">
+      <span class="preview-label">المرفقات</span>
+      <span class="preview-value">${escapeHTML(rec.attachments || 'بدون')}</span>
+    </div>
+    <div class="preview-item full-row">
+      <span class="preview-label">رابط المرفق</span>
+      <span class="preview-value">${linkHtml}</span>
+    </div>
+    <div class="preview-item full-row">
+      <span class="preview-label">ملاحظات إضافية</span>
+      <span class="preview-value">${escapeHTML(rec.notes || 'لا توجد ملاحظات')}</span>
+    </div>
+  `;
+
+  editBtn.onclick = () => {
+    closePreviewModal();
+    editRecord(rec.id);
+  };
+
+  modal.classList.remove('hidden');
+}
+
+function closePreviewModal() {
+  const modal = document.getElementById('previewModal');
+  if (modal) modal.classList.add('hidden');
+}
+
+function handleBackdropClick(event, modalId) {
+  if (event.target && event.target.id === modalId) {
+    event.target.classList.add('hidden');
+  }
+}
+
+// جعل صفوف الجدول قابلة للنقر للمعاينة مع استثناء أزرار التعديل والحذف والروابط
+const originalRenderRecords = renderRecords;
+renderRecords = function () {
+  originalRenderRecords();
+  const tbody = document.getElementById('recordsTableBody');
+  const filtered = getFilteredRecords();
+  if (!tbody || filtered.length === 0) return;
+
+  const rows = tbody.querySelectorAll('tr');
+  rows.forEach((tr, idx) => {
+    const rec = filtered[idx];
+    if (!rec) return;
+    tr.classList.add('clickable-row');
+    tr.title = 'اضغط لمعاينة تفاصيل المعاملة';
+    tr.addEventListener('click', (e) => {
+      if (e.target.closest('button') || e.target.closest('a')) return;
+      openRecordPreview(rec.id);
+    });
+  });
+};
+
+// تصدير ملف إكسل شامل واحد يحتوي على: (الكل، الصادر، الوارد، الإحصائيات)
+function exportUnifiedWorkbook() {
+  if (typeof XLSX === 'undefined') {
+    showToast('يرجى التأكد من الاتصال بالإنترنت لتحميل مكتبة Excel');
+    return;
+  }
+
+  if (records.length === 0) {
+    showToast('لا توجد معاملات مسجلة لتصديرها في الملف الشامل');
+    return;
+  }
+
+  const wb = XLSX.utils.book_new();
+  wb.Workbook = { Views: [{ RTL: true }] };
+
+  const headers = ['م', 'النوع', 'رقم القيد', 'التاريخ الميلادي', 'التاريخ الهجري', 'موضوع المعاملة', 'الجهة', 'الحالة', 'الموظف المختص', 'المرفقات', 'ملاحظات'];
+  const colsWidth = [
+    { wch: 6 }, { wch: 10 }, { wch: 12 }, { wch: 14 }, { wch: 15 },
+    { wch: 36 }, { wch: 24 }, { wch: 15 }, { wch: 20 }, { wch: 14 }, { wch: 25 }
+  ];
+
+  function addRecordsSheet(list, titleText, sheetName) {
+    const rows = [
+      [`${schoolSettings.adminDept} — ${schoolSettings.schoolName}`],
+      [`${titleText} (${schoolSettings.academicYear})`],
+      [],
+      headers
+    ];
+    list.forEach((r, idx) => {
+      rows.push([
+        idx + 1, r.type, r.number, r.date, r.hijri || '-',
+        r.subject, r.entity, r.status, r.staff || '-',
+        r.attachments || 'بدون', r.notes || '-'
+      ]);
+    });
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!views'] = [{ rightToLeft: true }];
+    ws['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 10 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 10 } }
+    ];
+    ws['!cols'] = colsWidth;
+    styleWorksheet(ws, rows.length, 11, 3);
+    XLSX.utils.book_append_sheet(wb, ws, sheetName.slice(0, 30));
+  }
+
+  addRecordsSheet(records, 'سجل جميع المعاملات (الصادر والوارد)', 'الكل');
+  addRecordsSheet(records.filter(r => r.type === 'صادر'), 'سجل المعاملات الصادرة', 'الصادر');
+  addRecordsSheet(records.filter(r => r.type === 'وارد'), 'سجل المعاملات الواردة', 'الوارد');
+
+  const total = records.length;
+  const outgoing = records.filter(r => r.type === 'صادر').length;
+  const incoming = records.filter(r => r.type === 'وارد').length;
+  const done = records.filter(r => r.status === 'منجزة').length;
+  const pending = total - done;
+
+  const statsRows = [
+    [`${schoolSettings.adminDept} — ${schoolSettings.schoolName}`],
+    [`التقرير الإحصائي الشامل للصادر والوارد (${schoolSettings.academicYear})`],
+    [],
+    ['البيان الإحصائي', 'العدد', 'النسبة المئوية'],
+    ['إجمالي المعاملات', total, '100%'],
+    ['المعاملات الصادرة', outgoing, total ? `${Math.round((outgoing / total) * 100)}%` : '0%'],
+    ['المعاملات الواردة', incoming, total ? `${Math.round((incoming / total) * 100)}%` : '0%'],
+    ['المعاملات المنجزة', done, total ? `${Math.round((done / total) * 100)}%` : '0%'],
+    ['المعاملات تحت الإجراء / المتابعة', pending, total ? `${Math.round((pending / total) * 100)}%` : '0%']
+  ];
+
+  const wsStats = XLSX.utils.aoa_to_sheet(statsRows);
+  wsStats['!views'] = [{ rightToLeft: true }];
+  wsStats['!merges'] = [
+    { s: { r: 0, c: 0 }, e: { r: 0, c: 2 } },
+    { s: { r: 1, c: 0 }, e: { r: 1, c: 2 } }
+  ];
+  wsStats['!cols'] = [{ wch: 32 }, { wch: 15 }, { wch: 18 }];
+  styleWorksheet(wsStats, statsRows.length, 3, 3);
+  XLSX.utils.book_append_sheet(wb, wsStats, 'الإحصائيات');
+
+  XLSX.writeFile(wb, 'الملف_الشامل_للصادر_والوارد_والإحصائيات.xlsx');
+  showToast('تم تصدير الملف الشامل (الكل + الصادر + الوارد + الإحصائيات) بنجاح');
+}

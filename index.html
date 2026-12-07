@@ -191,8 +191,11 @@
         <div class="filter-header">
           <h3>🔍 البحث والفلترة والتصدير</h3>
           <div class="export-buttons">
+            <button type="button" class="btn btn-excel" onclick="exportUnifiedWorkbook()">
+              📦 تصدير ملف شامل Excel (الكل + صادر + وارد + إحصائيات)
+            </button>
             <button type="button" class="btn btn-excel" onclick="exportToExcel('all')">
-              📊 تصدير الكل Excel
+              📊 تصدير المعروض Excel
             </button>
             <button type="button" class="btn btn-excel-out" onclick="exportToExcel('صادر')">
               📤 تصدير الصادر Excel
@@ -261,6 +264,7 @@
             <p id="printSchoolName">المدرسة: ..............................</p>
           </div>
           <div class="print-header-center">
+            <img id="printCenterLogo" class="print-center-logo hidden" src="" alt="شعار المدرسة" />
             <h2 id="printReportTitle">سجل متابعة المعاملات الصادرة والواردة</h2>
             <p id="printFilterSummary">نطاق التقرير: جميع المعاملات المسجلة</p>
           </div>
@@ -343,6 +347,7 @@
             <p id="statsPrintSchoolName">المدرسة: ..............................</p>
           </div>
           <div class="print-header-center">
+            <img id="statsPrintCenterLogo" class="print-center-logo hidden" src="" alt="شعار المدرسة" />
             <h2>التقرير الإحصائي للصادر والوارد المدرسي</h2>
             <p>تحليل الأداء الإداري وحركة المعاملات</p>
           </div>
@@ -470,12 +475,43 @@
             <label for="setPrincipalName">اسم مدير / مديرة المدرسة</label>
             <input type="text" id="setPrincipalName" placeholder="الاسم الثلاثي لمدير المدرسة" />
           </div>
+          <div class="form-group span-2 logo-upload-box">
+            <label for="setSchoolLogo">شعار المدرسة (يظهر في وسط الترويسة بالطباعة والواجهة)</label>
+            <div class="logo-controls">
+              <input type="file" id="setSchoolLogo" accept="image/*" onchange="handleLogoUpload(event)" />
+              <label class="checkbox-inline">
+                <input type="checkbox" id="setRemoveLogoBg" checked />
+                <span>إزالة الخلفية البيضاء/الفاتحة من الصورة تلقائياً</span>
+              </label>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="clearSchoolLogo()">حذف الشعار 🗑️</button>
+            </div>
+            <div id="logoPreviewWrap" class="logo-preview-wrap hidden">
+              <img id="logoPreviewImg" src="" alt="معاينة شعار المدرسة" />
+            </div>
+          </div>
         </div>
         <div class="form-actions">
           <button type="submit" class="btn btn-primary">💾 حفظ الإعدادات</button>
           <button type="button" class="btn btn-secondary" onclick="closeSettingsModal()">إغلاق</button>
         </div>
       </form>
+    </div>
+  </div>
+
+
+  <!-- نافذة معاينة تفاصيل المعاملة (محسّنة للجوال واللابتوب) -->
+  <div id="previewModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" onclick="handleBackdropClick(event, 'previewModal')">
+    <div class="modal-card preview-card">
+      <div class="modal-header">
+        <h3 id="previewModalTitle">📄 معاينة تفاصيل المعاملة</h3>
+        <button type="button" class="btn-close" onclick="closePreviewModal()">✕</button>
+      </div>
+      <div id="previewModalBody" class="preview-body"></div>
+      <div class="form-actions preview-actions">
+        <button type="button" class="btn btn-primary" id="previewEditBtn">✏️ تعديل المعاملة</button>
+        <button type="button" class="btn btn-print" onclick="printSection('records')">🖨️ طباعة السجل</button>
+        <button type="button" class="btn btn-secondary" onclick="closePreviewModal()">إغلاق</button>
+      </div>
     </div>
   </div>
 
